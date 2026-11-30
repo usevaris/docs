@@ -2404,12 +2404,12 @@ components:
           type: string
           format: uri
           description: The approval page. Print it with the user code.
-          example: https://usevaris.com/authorisation/device
+          example: https://usevaris.com/a/authorisation/device
         verification_uri_complete:
           type: string
           format: uri
           description: The approval page with the user code filled in. Open it in a browser when one is available.
-          example: https://usevaris.com/authorisation/device?code=WDJB-MJHT
+          example: https://usevaris.com/a/authorisation/device?code=WDJB-MJHT
         expires_in:
           type: integer
           description: Seconds until the device code and user code stop working.
