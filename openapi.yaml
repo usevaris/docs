@@ -923,7 +923,7 @@ paths:
                   summary: Read by an agent
                   description: |
                     Anyone but the owner. `price_usd` is the charge, the
-                    3 cent price plus the 5% Varis fee.
+                    3 cent price plus the 2.5% platform fee, rounded down.
                   value:
                     id: var_serv_ydZfZ9gKKe1tQe
                     slug: weather-with-rainfall
@@ -947,7 +947,7 @@ paths:
                     created_at: "2026-10-01T09:00:00Z"
                     updated_at: "2026-10-01T09:00:00Z"
                     provider_name: National Geographic
-                    price_usd: "0.0315"
+                    price_usd: "0.0307"
                 owned:
                   summary: Read by its owner
                   description: |
@@ -2608,7 +2608,7 @@ components:
           description: |
             Your price per request, in US cents. An integer, as with every
             financial API. Defaults to 0, which makes the service free. Agents
-            pay this plus the 5% Varis fee, and you receive all of it.
+            pay this plus the 2.5% platform fee, and you receive 90% of it.
 
             Varis settles internally in credits at 100 credits per cent, which
             is why the fee on a one cent call still reconciles exactly.
@@ -2687,7 +2687,7 @@ components:
           minimum: 0
           description: |
             Your price, in US cents. Takes effect on the next invocation.
-            Agents pay this plus the 5% Varis fee.
+            Agents pay this plus the 2.5% platform fee.
         version:
           type: string
         status:
@@ -2792,10 +2792,10 @@ components:
               pattern: "^\\d+\\.(\\d{2}|\\d{4})$"
               description: |
                 What one invocation charges, in US dollars, as an exact
-                decimal string: the service's price plus the Varis fee of 5%.
+                decimal string: the service's price plus the 2.5% platform fee.
                 The invocation is charged exactly this. Two decimals, or four
                 when the charge falls between cents.
-              example: "0.0315"
+              example: "0.0307"
 
     OwnedService:
       description: |
@@ -2809,7 +2809,7 @@ components:
               type: integer
               description: |
                 Your price per invocation, in US cents. Agents pay this plus
-                the 5% Varis fee; you receive all of it.
+                the 2.5% platform fee; you receive 90% of it.
               example: 3
 
     PublishedService:

@@ -3,6 +3,16 @@ title: "2026"
 description: Each entry lists what changed (newest first) in the Varis API, the MCP server, the SDK, and the CLI in 2026, release by release, with what to change in your code and by when.
 ---
 
+## 30 November 2026
+
+Varis's fees changed for every paid call.
+
+- **The platform fee is 2.5%, down from 5%.** Agents pay a service's price plus 2.5%, so `price_usd` drops for every paid service. A 3 cent service now returns `price_usd` `"0.0307"`.
+- **Providers keep 90% of the price.** Varis keeps a 10% provider fee from each earning, where providers used to keep the whole price.
+- **A payout costs $3, and the minimum payout is $25.** Payouts used to cost $3 plus 1%, with a $50 minimum.
+
+No code changes are needed. For the details, see [Fees and refunds](/earnings/fees-and-refunds).
+
 ## 4 November 2026
 
 Calls can now take longer than 30 seconds. A retry returns the call's output, and an agent can look up a call by its ID.

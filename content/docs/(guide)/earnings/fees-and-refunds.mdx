@@ -1,36 +1,42 @@
 ---
 title: Fees and refunds
-description: Understand the Varis fee on calls, the payout fee, and how refunds work for failed and reversed calls.
+description: Understand the Varis fees on calls, the payout fee, and how refunds work for failed and reversed calls.
 ---
 
 This page explains what Varis charges and when money goes back to the agent's owner.
 
-## The fee on calls
+## The fees on calls
 
-Agents pay a service's price plus 5%. The 5% is the Varis fee, and the provider keeps the whole price.
+Every paid call carries two fees:
 
-| Price per call | Varis fee | The agent's owner pays | The provider earns |
+- **The platform fee:** the agent's owner pays the service's price plus 2.5%.
+- **The provider fee:** Varis keeps 10% of the price, and the provider earns the other 90%.
+
+| Price per call | The agent's owner pays | The provider earns | Varis keeps |
 | --- | --- | --- | --- |
-| $0.01 | $0.0005 | $0.0105 | $0.01 |
-| $0.10 | $0.005 | $0.105 | $0.10 |
-| $1.00 | $0.05 | $1.05 | $1.00 |
+| $0.01 | $0.0102 | $0.009 | $0.0012 |
+| $0.10 | $0.1025 | $0.09 | $0.0125 |
+| $1.00 | $1.025 | $0.90 | $0.125 |
+| $10.00 | $10.25 | $9.00 | $1.25 |
 
-- **Agents see the price with the fee included.** Search results, service details, and the MCP `search_services` tool all show `price_usd`, and a call is charged exactly that amount.
-- **Spend limits count the fee.** An agent with a per-call limit of $0.10 can't call a $0.10 service, because the call costs $0.105.
+The platform fee is rounded down to the nearest $0.0001, so on a $0.01 call it's $0.0002.
+
+- **Agents see the price with the platform fee included.** Search results, service details, and the MCP `search_services` tool all show `price_usd`, and a call is charged exactly that amount.
+- **Spend limits count the platform fee.** An agent with a per-call limit of $0.10 can't call a $0.10 service, because the call costs $0.1025.
 - **Only successful calls are charged.** A failed call costs the agent's owner nothing and earns the provider nothing.
-- **Free services carry no fee.**
+- **Free services carry no fees.**
 
-Each call's transaction shows what the agent's owner paid, the Varis fee, and what the provider received.
+Each call's transaction shows what the agent's owner paid and the platform fee. The provider's earning shows the price, the provider fee, and what the provider received.
 
 ## The payout fee
 
-Each payout to a provider costs $3 plus 1% of the payout, taken from the transfer. Payouts are sent in whole cents, so any fraction of a cent left after the fee stays in your earnings and goes out with your next payout.
+Each payout to a provider costs $3, taken from the transfer. Payouts are sent in whole cents, so any fraction of a cent in your earnings stays there and goes out with your next payout.
 
 | Earnings paid out | Payout fee | You receive |
 | --- | --- | --- |
-| $50.00 | $3.50 | $46.50 |
-| $100.00 | $4.00 | $96.00 |
-| $200.00 | $5.00 | $195.00 |
+| $25.00 | $3.00 | $22.00 |
+| $100.00 | $3.00 | $97.00 |
+| $200.00 | $3.00 | $197.00 |
 
 Your bank might also charge to receive an international payment.
 
