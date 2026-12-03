@@ -113,6 +113,10 @@ tags:
       The SDK sends these for you.
   - name: Services
     description: Publishing, updating, and finding services.
+  - name: Skills
+    description: |
+      Installing and updating skills on your agents from the `varis` CLI.
+      Agents get skills themselves through the MCP server's `get_skill` tool.
   - name: CLI
     description: |
       Signing in the `varis` CLI. The device authorisation flow from RFC 8628:
@@ -1267,6 +1271,288 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
 
+  /v1/me/agents:
+    get:
+      operationId: listMyAgents
+      summary: List your agents
+      description: |
+        Your live agents in the owner named in `X-Varis-Owner-Identifier`:
+        only the ones you created, because those are the agents you can
+        install skills on. `varis skills add` shows these as a picker.
+
+        Each agent carries `skills_folder`, where the app it runs in reads
+        skills from, worked out from the name its client registered with.
+      tags: [CLI]
+      security:
+        - deviceToken: []
+          developerOwner: []
+      responses:
+        "200":
+          description: Your live agents in the owner, oldest first.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [agents, request_id]
+                properties:
+                  agents:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/MyAgent"
+                  request_id:
+                    type: string
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: An agent key was sent, or you aren't a member of the owner.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  # ---------------------------------------------------------------------------
+  # Skills, for the CLI. Served by app/api/v1/skills/[owner]/[name] in varis.
+  # A handle (`owner/name`) holds a slash, so it takes two path segments.
+  # ---------------------------------------------------------------------------
+  /v1/skills/{owner}/{name}:
+    parameters:
+      - $ref: "#/components/parameters/SkillOwner"
+      - $ref: "#/components/parameters/SkillName"
+    get:
+      operationId: getSkill
+      summary: Get a skill
+      description: |
+        One listed skill by its handle: what it does, who publishes it, its
+        install price, version, and licence. `varis skills add` shows this
+        before it charges anything.
+
+        With a device token, the response also lists which of your agents in
+        the owner already have the skill, in `installed_on`. Installing on
+        those agents updates them instead of charging the install price again.
+      tags: [Skills]
+      security:
+        - deviceToken: []
+          developerOwner: []
+        - agentKey: []
+      responses:
+        "200":
+          description: The skill.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [skill, request_id]
+                properties:
+                  skill:
+                    $ref: "#/components/schemas/Skill"
+                  installed_on:
+                    type: array
+                    description: |
+                      Your agents in the owner with this skill installed.
+                      Present only with a device token.
+                    items:
+                      type: string
+                    example: [var_agnt_Kq3vN8sT2wXyZa]
+                  request_id:
+                    type: string
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: You aren't a member of the owner.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: |
+            No listed skill has that handle. A skill that's deprecated, or has
+            no approved version yet, isn't listed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /v1/skills/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: The skill's ID.
+        schema:
+          type: string
+          pattern: "^var_skll_[0-9A-Za-z]{14}$"
+        example: var_skll_Kq3vN8sT2wXyZa
+    get:
+      operationId: getSkillById
+      summary: Get a skill by ID
+      description: |
+        One listed skill by its ID, as [Get a skill](#operation/getSkill)
+        reads it by handle. The response carries the skill's `handle`, which
+        the install route takes.
+
+        With a device token, the response also lists which of your agents in
+        the owner already have the skill, in `installed_on`. Installing on
+        those agents updates them instead of charging the install price again.
+      tags: [Skills]
+      security:
+        - deviceToken: []
+          developerOwner: []
+        - agentKey: []
+      responses:
+        "200":
+          description: The skill.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [skill, request_id]
+                properties:
+                  skill:
+                    $ref: "#/components/schemas/Skill"
+                  installed_on:
+                    type: array
+                    description: |
+                      Your agents in the owner with this skill installed.
+                      Present only with a device token.
+                    items:
+                      type: string
+                    example: [var_agnt_Kq3vN8sT2wXyZa]
+                  request_id:
+                    type: string
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: You aren't a member of the owner.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: |
+            No listed skill has that ID. A skill that's deprecated, or has
+            no approved version yet, isn't listed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /v1/skills/{owner}/{name}/install:
+    parameters:
+      - $ref: "#/components/parameters/SkillOwner"
+      - $ref: "#/components/parameters/SkillName"
+    post:
+      operationId: installSkill
+      summary: Install a skill on your agents
+      description: |
+        Installs the skill on each agent you name, or updates it on agents
+        that already have it. `varis skills add` and `varis skills update`
+        both send this.
+
+        - Agents without the skill install it together. Each is charged the
+          install price, and either every install goes through or none does.
+        - Agents with the skill move to its latest version, one at a time.
+          An update is free or costs part of the install price, as the
+          owner's setting for paid updates allows. A version an agent
+          already paid for is never charged again.
+
+        Every agent gets its own download link, because each copy carries
+        that agent's fingerprint. Download each bundle and unpack it into the
+        agent's skills folder before `expires_at`.
+
+        Requires a signed-in developer who is a member of the owner named in
+        `X-Varis-Owner-Identifier`. Each install is attributed to you, and
+        every agent must be one you created in that owner.
+      tags: [Skills]
+      security:
+        - deviceToken: []
+          developerOwner: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [agent_ids]
+              properties:
+                agent_ids:
+                  type: array
+                  description: Your agents to install the skill on, from `GET /v1/me/agents`.
+                  minItems: 1
+                  maxItems: 50
+                  items:
+                    type: string
+                  example: [var_agnt_Kq3vN8sT2wXyZa]
+                accept_qualifying_update:
+                  type: boolean
+                  description: |
+                    Accepts a paid update. Counts only when the owner's
+                    setting for paid updates is **Agent decides**.
+      responses:
+        "200":
+          description: The skill on each agent, with a download link for each.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [skill, charged_usd, agents, request_id]
+                properties:
+                  skill:
+                    type: object
+                    required: [id, handle, name]
+                    properties:
+                      id:
+                        type: string
+                        example: var_skll_Rm4pW7cX1nBvQe
+                      handle:
+                        type: string
+                        example: ada/release-notes
+                      name:
+                        type: string
+                        example: release-notes
+                  charged_usd:
+                    type: string
+                    description: What this request charged in total, in US dollars.
+                    example: "2.05"
+                  agents:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/SkillInstallResult"
+                  request_id:
+                    type: string
+        "400":
+          description: The body isn't valid.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "402":
+          description: |
+            The balance can't cover installing on every new agent. Nothing
+            was installed or charged.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InsufficientFundsError"
+        "403":
+          description: |
+            An agent isn't one you created in the owner, or is revoked; an
+            install is over an agent's spend limit; or you aren't a member of
+            the owner.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: |
+            No skill has that handle, it was deprecated, or it has no approved
+            version yet.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
   # ---------------------------------------------------------------------------
   # Request signing. Public. Served by
   # app/.well-known/varis-signing-keys/route.ts in varis.
@@ -1370,6 +1656,22 @@ components:
       schema:
         type: string
       example: var_invk_HgD8njwg3gkTca
+    SkillOwner:
+      name: owner
+      in: path
+      required: true
+      description: The first half of the skill's handle, `owner/name`.
+      schema:
+        type: string
+      example: ada
+    SkillName:
+      name: name
+      in: path
+      required: true
+      description: The second half of the skill's handle, `owner/name`.
+      schema:
+        type: string
+      example: release-notes
 
   # ---------------------------------------------------------------------------
   # Reusable RESPONSE headers. A different section from `parameters` above
@@ -2520,6 +2822,142 @@ components:
           type: string
           enum: [admin, member]
           description: Your role in this owner.
+
+    MyAgent:
+      type: object
+      required: [id, name, client_name, skills_folder, created_at]
+      properties:
+        id:
+          type: string
+          example: var_agnt_Kq3vN8sT2wXyZa
+        name:
+          type: string
+          example: Laptop
+        client_name:
+          type: [string, "null"]
+          description: The name the agent's app registered with, if it connected over OAuth.
+          example: Claude Code
+        skills_folder:
+          type: string
+          description: |
+            Where the agent's app reads skills from, with `~` for the home
+            folder. `~/.agents/skills` when the app isn't known.
+          example: ~/.claude/skills
+        created_at:
+          type: string
+          format: date-time
+
+    Skill:
+      type: object
+      required: [id, handle, name, description, publisher, price_usd, version, licence, categories]
+      properties:
+        id:
+          type: string
+          example: var_skll_Rm4pW7cX1nBvQe
+        handle:
+          type: string
+          description: The owner's handle and the skill's name, as `owner/name`.
+          example: ada/release-notes
+        name:
+          type: string
+          example: release-notes
+        description:
+          type: string
+        publisher:
+          type: string
+          description: The publishing owner's name.
+          example: Ada Lovelace
+        price_usd:
+          type: string
+          description: |
+            What installing the skill on one agent charges, in US dollars,
+            Varis's fee included.
+          example: "1.0250"
+        version:
+          type: integer
+          description: The latest approved version, which an install receives.
+          example: 2
+        licence:
+          type: string
+          description: |
+            The licence's SPDX identifier, `custom` for the creator's own
+            licence file, or `LicenseRef-Varis` for Varis's default.
+          example: MIT
+        categories:
+          type: array
+          items:
+            type: string
+
+    SkillInstallResult:
+      type: object
+      required: [agent_id, status, version, fingerprint, charged_usd, notices, bundle]
+      properties:
+        agent_id:
+          type: string
+          example: var_agnt_Kq3vN8sT2wXyZa
+        status:
+          type: string
+          enum: [installed, updated, up_to_date, update_declined, update_unpaid]
+          description: |
+            `installed`: new on this agent. `updated`: moved to a newer
+            version. `up_to_date`: already on the latest. `update_declined`
+            and `update_unpaid`: a paid update the owner's setting turned down,
+            or the balance or a spend limit couldn't cover; the agent keeps
+            its version, and `notices` says why.
+        version:
+          type: integer
+          description: The version the agent has now, which `bundle` holds.
+          example: 2
+        fingerprint:
+          type: string
+          description: Identifies this agent's copy. It's written into the copy's `VARIS.md`.
+          example: var_fgpt_P2sL8kQ4vN7xZa
+        charged_usd:
+          type: string
+          description: What this agent's install or update cost, in US dollars.
+          example: "1.0250"
+        notices:
+          type: array
+          description: Anything you should know, such as a paid update waiting for acceptance.
+          items:
+            type: string
+        funding_url:
+          type: string
+          format: uri
+          description: Present when a paid update couldn't be paid for. Top up there, then try again.
+        awaiting_acceptance:
+          type: boolean
+          enum: [true]
+          description: |
+            Present when a paid update was declined only because the request
+            didn't accept it, under the owner's **Agent decides** setting.
+            Send the request again with `accept_qualifying_update` set to
+            `true` to take it.
+        bundle:
+          type: object
+          required: [delivery, url, sha256, expires_at, folder, command]
+          properties:
+            delivery:
+              type: string
+              enum: [link]
+            url:
+              type: string
+              format: uri
+              description: A gzipped tar of the skill's folder. No credential needed.
+            sha256:
+              type: string
+              description: The SHA-256 of the file at `url`, in hex.
+            expires_at:
+              type: string
+              format: date-time
+              description: When `url` stops working, 10 minutes after it was made.
+            folder:
+              type: string
+              description: The agent's skills folder, as in `GET /v1/me/agents`.
+              example: ~/.claude/skills
+            command:
+              type: string
+              description: A shell command that downloads the bundle and unpacks it into `folder`.
 
     ServiceInput:
       type: object
