@@ -11,8 +11,8 @@ import { githubUrl } from "@/lib/shared";
 
 export default function Layout({ children }: LayoutProps<"/">) {
   const tree = source.getPageTree();
-  // Each root folder in content/docs is a section: Guide, API Reference,
-  // Changelog. From md up they're tabs in the header; below md, the section
+  // Each root folder in content/docs is a section: Basics, Services,
+  // Skills, CLI & CI, SDKs, API Reference, and Release notes. From md up they're tabs in the header; below md, the section
   // switcher at the top of the drawer. The transform keeps each icon bare:
   // Fumadocs' default wraps it in a box sized for its own dropdown.
   const sections = getLayoutTabs(tree, { transform: (tab) => tab }).map(
@@ -54,7 +54,8 @@ export default function Layout({ children }: LayoutProps<"/">) {
 
 // The sidebar's view of the tree, which the page's breadcrumb shares:
 //
-// - Each section's index page (the Guide's, the API Reference Overview)
+// - Each section's index page (Services and Skills Overview, the API
+//   Reference Overview)
 //   sits outside the section's children, so the sidebar would skip it. It
 //   goes first in the list instead, or just after a leading separator.
 // - Names truncate on one line. Sidebar items lay a name out as bare text in
@@ -73,7 +74,7 @@ function sidebarNode(node: PageTree.Node): PageTree.Node {
 
   const children = node.children.map(sidebarNode);
   if (node.root && node.index) {
-    // After a leading separator, so the guide's index sits under its heading.
+    // After a leading separator, so an index sits under its heading.
     const at = children[0]?.type === "separator" ? 1 : 0;
     children.splice(at, 0, sidebarNode(node.index));
   }

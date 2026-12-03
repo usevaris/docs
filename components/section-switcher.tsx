@@ -15,7 +15,7 @@ export interface Section {
 /**
  * The section a page is in: the one whose URL is the longest prefix of the
  * page's, so /reference/invoke is in API Reference, not in the guide at /.
- * A section's URL is its first page, so /changelog/2026 counts as its folder.
+ * A section's URL is its first page, so /basics/what-is-varis counts as its folder.
  */
 export function currentSection(sections: Section[], pathname: string): Section | undefined {
   return sections
@@ -34,7 +34,7 @@ function sectionFolder(url: string): string {
 }
 
 /**
- * Switches between the docs' sections (Guide, API Reference, Changelog), each
+ * Switches between the docs' sections (Basics, Services, Skills, and the rest), each
  * a root folder in content/docs. Below md only: from md up, the tab bar in
  * components/docs-header.tsx does this. Not a dropdown: it expands in place,
  * pushing the sidebar down, with the current section always first. Picking

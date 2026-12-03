@@ -17,7 +17,7 @@ The docs have two audiences:
 ```
 docs/
 ├── openapi.yaml            The Varis API contract, for every component.
-├── content/docs/           The guides, as MDX. meta.json orders the sidebar.
+├── content/docs/           The pages, as MDX. Each root folder is a section.
 ├── app/(docs)/             The docs layout and the page renderer.
 ├── app/api/search/         The search index (Orama).
 ├── app/llms*.txt, llms.mdx Markdown copies of every page, for AI readers.
@@ -48,7 +48,14 @@ app's deployment at `https://varis-docs.vercel.app`.
   fetched by URL, such as search, needs `withBasePath` from `lib/shared.ts`.
   Fumadocs' page actions (Copy Markdown, View Options) add it themselves, so
   pass them a path without it.
-- In MDX, link to other pages as `/quickstart`, not `/docs/quickstart`.
+- The docs have seven sections, each a root folder in `content/docs` with
+  its own `meta.json`: `basics`, `services`, `skills`, `cli`, `sdks`,
+  `reference`, and `release-notes`. A section's folder URL, such as
+  `/basics`, redirects to its first page.
+- In MDX, link to other pages as `/basics/concepts`, not
+  `/docs/basics/concepts`.
+- When a page moves, add a permanent redirect from its old URL in
+  `next.config.mjs`.
 - The API reference lives under `/docs/reference`, one page per operation,
   generated from `openapi.yaml` on every build. Never under `/docs/api`,
   which holds the search route.

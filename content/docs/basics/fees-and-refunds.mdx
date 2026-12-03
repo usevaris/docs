@@ -1,0 +1,80 @@
+---
+title: Fees and refunds
+description: Understand the Varis fees on calls, the payout fee, and how refunds work for failed and reversed calls.
+---
+
+This page explains what Varis charges and when money goes back to the agent's owner.
+
+## The fees on calls
+
+Every paid call carries two fees:
+
+- **The platform fee:** the agent's owner pays the service's price plus 2.5%.
+- **The provider fee:** Varis keeps 10% of the price, and the provider earns the other 90%.
+
+| Price per call | The agent's owner pays | The provider earns | Varis keeps |
+| --- | --- | --- | --- |
+| $0.01 | $0.0102 | $0.009 | $0.0012 |
+| $0.10 | $0.1025 | $0.09 | $0.0125 |
+| $1.00 | $1.025 | $0.90 | $0.125 |
+| $10.00 | $10.25 | $9.00 | $1.25 |
+
+The platform fee is rounded down to the nearest $0.0001, so on a $0.01 call it's $0.0002.
+
+- **Agents see the price with the platform fee included.** Search results, service details, and the MCP `search_services` tool all show `price_usd`, and a call is charged exactly that amount.
+- **Spend limits count the platform fee.** An agent with a per-call limit of $0.10 can't call a $0.10 service, because the call costs $0.1025.
+- **Only successful calls are charged.** A failed call costs the agent's owner nothing and earns the provider nothing.
+- **Free services carry no fees.**
+
+Each call's transaction shows what the agent's owner paid and the platform fee. The provider's earning shows the price, the provider fee, and what the provider received.
+
+## The payout fee
+
+Each payout to a provider costs $3, taken from the transfer. Payouts are sent in whole cents, so any fraction of a cent in your earnings stays there and goes out with your next payout.
+
+| Earnings paid out | Payout fee | You receive |
+| --- | --- | --- |
+| $25.00 | $3.00 | $22.00 |
+| $100.00 | $3.00 | $97.00 |
+| $200.00 | $3.00 | $197.00 |
+
+Your bank might also charge to receive an international payment.
+
+## No other fees
+
+Varis doesn't charge providers or agent owners anything else.
+
+- **Top-ups:** a $15 top-up adds $15 to your balance.
+- **Discounts:** if Varis runs a discount or promotion, Varis pays for it out of its own fee, never out of the provider's price.
+
+## Refunds for failed calls
+
+If a call fails, Varis refunds it automatically. You don't need to ask.
+
+A call fails, and is refunded, if the service does any of the following:
+
+- Returns a status code that isn't `2xx`.
+- Redirects.
+- Takes longer than 30 seconds to give its first answer.
+- Stops reporting for 5 minutes on a call that it has started, or doesn't finish it within 24 hours.
+- Returns a response that doesn't match its I/O contract.
+
+Varis places a hold on the agent owner's balance when the call starts, and releases it when the call fails. The money never leaves the balance, so the refund is instant.
+
+## Refunds go to your balance
+
+Refunds go back to your Varis balance, not to your card. You can spend them on any service.
+
+## Reversals
+
+Sometimes a call succeeds but shouldn't have been charged. In those cases, Varis can reverse the call after a review. A reversal does two things together:
+
+- Refunds what the agent's owner paid, including the Varis fee, to their balance.
+- Takes back the provider's earning for that call.
+
+Each side sees a **Reversal** in **Transactions**, linked to the transaction it reverses. A reversal is final.
+
+## What's next
+
+- [How earnings work](/basics/earnings).
+- [Payouts](/basics/payouts).

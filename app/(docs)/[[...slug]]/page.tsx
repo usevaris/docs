@@ -1,4 +1,4 @@
-import { latestChangelogUrl, source } from '@/lib/source';
+import { sectionLandingUrl, source } from '@/lib/source';
 import {
   DocsBody,
   DocsDescription,
@@ -89,13 +89,15 @@ export async function generateMetadata(props: PageProps<'/[[...slug]]'>): Promis
   };
 }
 
-// The page at `slug`. /changelog has no page of its own: it redirects to the
-// newest year's entries.
+// The page at `slug`. A section's folder, such as /basics, has no page of
+// its own: it redirects to the section's first page. Until the docs home
+// page exists, / redirects to What is Varis.
 function getPageOrRedirect(slug: string[] | undefined) {
   const page = source.getPage(slug);
   if (page) return page;
-  if (slug?.join('/') === 'changelog') {
-    const url = latestChangelogUrl();
+  if (!slug || slug.length === 0) redirect('/basics/what-is-varis');
+  if (slug.length === 1) {
+    const url = sectionLandingUrl(slug[0]);
     if (url) redirect(url);
   }
   notFound();

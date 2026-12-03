@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { currentSection, type Section } from './section-switcher';
 
 /**
- * The docs' sections (Guide, API Reference, Changelog) as a row of tabs
+ * The docs' sections (Basics, Services, Skills, and the rest) as a row of tabs
  * under the header, from md up. Each is a root folder in content/docs, with
  * its own sidebar and an icon from its meta.json. global.css marks the
  * current one by weight and the colour of its icon.

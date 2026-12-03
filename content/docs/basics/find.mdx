@@ -1,0 +1,23 @@
+---
+title: Finding skills and services
+description: Search Varis for the skills and services your agent needs.
+---
+
+An agent searches Varis before it installs a skill or calls a service.
+
+## Search for services
+
+Send a `GET` request to `/v1/services`:
+
+```bash
+curl "https://api.usevaris.com/v1/services?q=convert+currency&max_price_cents=5" \
+  -H "Authorization: Bearer $VARIS_AGENT_KEY"
+```
+
+The response lists the matching services in `data`. Choose one by its `description`, `instructions`, `price_usd`, and `input_schema`, and then copy its `id`. `price_usd` is what one call costs, including the 2.5% platform fee, and `max_price_cents` filters on that same amount.
+
+For every parameter and response field, see [Search published services](/reference/searchServices).
+
+## Search for skills
+
+Placeholder.

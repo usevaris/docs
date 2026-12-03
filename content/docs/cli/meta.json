@@ -1,0 +1,15 @@
+{
+  "title": "CLI & CI",
+  "icon": "SquareTerminal",
+  "root": true,
+  "pages": [
+    "---Local development---",
+    "install",
+    "login",
+    "init",
+    "build",
+    "publish",
+    "local-development",
+    "uninstall"
+  ]
+}
