@@ -69,8 +69,8 @@ export function DocsHome() {
     <div className="docs-home">
       <h1>Documentation</h1>
       <p className="docs-home-lede">
-        Publish services and skills that AI agents pay to use, or connect your
-        agent to pay for them.
+        Deploy services and publish skills for agents. Ship secure OTA updates.
+        And, if you choose, get paid by agents using your work.
       </p>
 
       <h2>Start here</h2>
