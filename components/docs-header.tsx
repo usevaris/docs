@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { DocsTabs } from "./docs-tabs";
 import { Logo } from "./logo";
@@ -24,6 +25,10 @@ import type { Section } from "./section-switcher";
  */
 export function DocsHeader({ sections }: { sections: Section[] }) {
   const hidden = useHiddenOnScrollDown();
+  // On the docs home page the sidebar lists the sections, so the strip
+  // stays as it is while scrolling down: the mark and the actions, with no
+  // surface, rules, or section names. The path has no basePath.
+  const home = usePathname() === "/";
 
   return (
     <>
@@ -32,23 +37,24 @@ export function DocsHeader({ sections }: { sections: Section[] }) {
           window, so the page scrolls under it rather than up to the edge. */
       }
       <div id="docs-top" aria-hidden="true" />
-      <header id="docs-header" data-hidden={hidden}>
+      <header id="docs-header" data-hidden={home || hidden}>
         <div id="docs-header-strip">
           {
-            /* The mark, with "Docs" beside it, and the actions at the right
-              end stay put when the strip fades; the section names fade with
-              it. */
+            /* The mark, with "Documentation" beside it, and the actions at
+              the right end stay put when the strip fades; the section names
+              fade with it. On the home page, whose title says
+              "Documentation", the mark stands alone. */
           }
           <Link
             href="/"
             aria-label="Varis Docs home"
             className="docs-header-logo"
           >
-            <Logo markOnly={false} />
+            <Logo markOnly={home} />
             {/* <span className="docs-header-title">Docs</span> */}
           </Link>
           <div className="docs-header-fade">
-            <DocsTabs sections={sections} />
+            {!home && <DocsTabs sections={sections} />}
           </div>
           <StripActions />
         </div>

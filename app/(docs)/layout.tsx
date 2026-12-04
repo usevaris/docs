@@ -8,6 +8,7 @@ import { DocsHeader } from "@/components/docs-header";
 import { DocsFooter } from "@/components/docs-footer";
 import { Logo } from "@/components/logo";
 import { SectionSwitcher } from "@/components/section-switcher";
+import { SidebarSectionFolder } from "@/components/sidebar-folder";
 import { githubUrl } from "@/lib/shared";
 
 export default function Layout({ children }: LayoutProps<"/">) {
@@ -44,6 +45,9 @@ export default function Layout({ children }: LayoutProps<"/">) {
           // the strip (StripActions).
           footer: <OpenAppLink key="open-app" className="mt-3" />,
           collapsible: false,
+          // On the docs home page, each section is one link, with no
+          // dropdown of its pages.
+          components: { Folder: SidebarSectionFolder },
         }}
         // From md up the strip has search, GitHub, and the theme switch
         // (StripActions), and global.css hides the sidebar's copies. Light or
