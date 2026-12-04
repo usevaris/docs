@@ -68,14 +68,17 @@ export function sectionLandingUrl(folder: string): string | undefined {
   return section ? firstPageUrl(section) : undefined;
 }
 
-/** The section in content/docs/<folder>, as a node of the page tree. */
+/**
+ * The section in content/docs/<folder>, as a node of the page tree. A
+ * section with an index page, such as Services, starts at /services itself;
+ * the others at a page under it, such as /basics/what-is-varis.
+ */
 export function sectionFolder(folder: string): PageTree.Folder | undefined {
-  return source
-    .getPageTree()
-    .children.find(
-      (node): node is PageTree.Folder =>
-        node.type === 'folder' && node.root === true && firstPageUrl(node)?.startsWith(`/${folder}/`) === true,
-    );
+  return source.getPageTree().children.find((node): node is PageTree.Folder => {
+    if (node.type !== 'folder' || node.root !== true) return false;
+    const url = firstPageUrl(node);
+    return url === `/${folder}` || url?.startsWith(`/${folder}/`) === true;
+  });
 }
 
 function firstPageUrl(node: PageTree.Node): string | undefined {
