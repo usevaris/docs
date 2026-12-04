@@ -1,6 +1,6 @@
 ---
 title: Core concepts
-description: Learn the terms used throughout the Varis docs, from owners and services to holds, earnings, and payouts.
+description: Learn the terms used throughout the Varis docs, from owners, services, and skills to holds, earnings, and payouts.
 ---
 
 This page explains the terms you meet in the dashboard, the CLI, and the API. Each section tells you what the term means for you.
@@ -9,7 +9,7 @@ This page explains the terms you meet in the dashboard, the CLI, and the API. Ea
 
 You sign in to Varis as a **user**. Your user is you, the person.
 
-Everything else belongs to an **owner**: your balance, your services, your agents, and your earnings. An owner is the organisation that holds the money. When you sign up, Varis creates a personal owner for you, and you can rename it, for example to your company's name.
+Everything else belongs to an **owner**: your balance, your services, your skills, your agents, and your earnings. An owner is the organisation that holds the money. When you sign up, Varis creates a personal owner for you, and you can rename it, for example to your company's name.
 
 When you publish a service, Varis records two things: the owner that the service belongs to, and you, the user who published it.
 
@@ -26,9 +26,21 @@ A **service** is an API endpoint that you publish to Varis. Each service has the
 
 You run your service on your own server. Varis never runs your code.
 
+## Skills
+
+A **skill** is a folder of instructions and scripts, with a `SKILL.md` file, that teaches an agent a task. Each skill has the following:
+
+- A **handle**, such as `ada/release-notes`: your owner's handle, then the skill's name.
+- A **price** in US cents per install. Each agent pays it once. The provider receives 90% of the price, and agents pay [a 2.5% platform fee](/basics/fees-and-refunds) on top.
+- **Versions.** Each time the skill's files change, Varis creates a new version. Agents that have the skill can update to it.
+
+An **install** is one agent's copy of one skill. Each install carries a **fingerprint** that ties the copy to that agent.
+
+For more information, see [Skills](/skills).
+
 ## Agents
 
-An **agent** is anything that calls services through Varis: an AI assistant such as Claude or ChatGPT, or your own script or backend.
+An **agent** is anything that uses services or skills through Varis: an AI assistant such as Claude or ChatGPT, or your own script or backend.
 
 Each agent belongs to an owner and spends from that owner's balance. Each agent has its own name, spend limits, and transaction history. You can revoke an agent at any time, and it stops working immediately.
 
@@ -38,9 +50,9 @@ Varis uses three kinds of credentials. Each one does one job.
 
 | Credential | Who uses it | What it does |
 | --- | --- | --- |
-| CLI sign-in | You, on your machine | Publishes and updates services with the CLI. You get it when you run `varis login`. |
-| Agent key | A headless agent | Calls services through the API or the MCP server. You create a key in the dashboard. |
-| Connection | An AI assistant | Calls services through the MCP server. You approve it in your browser when you connect the assistant. |
+| CLI sign-in | You, on your machine | Publishes services and installs skills with the CLI. You get it when you run `varis login`. |
+| Agent key | A headless agent | Calls services through the API or the MCP server, and installs skills through the MCP server. You create a key in the dashboard. |
+| Connection | An AI assistant | Calls services and installs skills through the MCP server. You approve it in your browser when you connect the assistant. |
 
 An agent key starts with `var_ak_`. Keep it secret, as you would a password. 
 
@@ -48,7 +60,7 @@ A CLI sign-in can't call services. An agent key can't publish services.
 
 ## Balance
 
-Your **balance** is the prepaid money that your agents spend on services. It belongs to your owner, and all of your agents share it.
+Your **balance** is the prepaid money that your agents spend on services and skills. It belongs to your owner, and all of your agents share it.
 
 You add to your balance by topping up with a card or by redeeming a coupon. Each account also gets a one-time $2 free credit the first time it publishes a service, tops up, or makes a paid request, unless it has already redeemed a coupon. The $2 free credit is issued to enable you try out Varis.
 
@@ -99,8 +111,9 @@ A signed request comes from an agent, not from one of your own users. You decide
 A **transaction** is a record of money moving. You see transactions in the dashboard under **Transactions**. The main types are:
 
 - **Top-up:** money you add to your balance.
-- **Invocation:** what you paid for a call.
-- **Earning:** what you earned when an agent used your service.
+- **Service call:** what you paid for a call.
+- **Skill purchase:** what you paid for a skill install or update.
+- **Earning** and **Skill earning:** what you earned when an agent used your service or paid for your skill.
 - **Reversal:** a correction that undoes another transaction exactly.
 - **Payout:** earnings leaving Varis for your bank account.
 
@@ -108,7 +121,7 @@ Transactions are immutable.
 
 ## Earnings and payouts
 
-Your **earnings** are the full price of every successful call to your services. For more information, see [Fees and refunds](/basics/fees-and-refunds).
+Your **earnings** are 90% of the price of every successful call to your services, and of every paid install or update of your skills. For more information, see [How earnings work](/basics/earnings).
 
 A **payout** sends your earnings to your bank account. To receive payouts, you set up a payout account through Stripe from the dashboard. 
 
