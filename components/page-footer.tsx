@@ -10,7 +10,7 @@ export function PageFooter({ previous, next }: { previous?: PageTree.Item; next?
   if (!previous && !next) return null;
 
   return (
-    <nav aria-label="More pages" className="not-prose mt-10 grid max-w-[560px] gap-4 sm:grid-cols-2">
+    <nav aria-label="More pages" className="page-footer not-prose mt-10 grid max-w-[560px] gap-4 sm:grid-cols-2">
       {previous ? (
         <Link href={previous.url} className={card}>
           <ArrowLeft className={arrow} />

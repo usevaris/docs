@@ -44,7 +44,7 @@ export function ApiOperation({
 
   return (
     <>
-      <h1 className="mb-4 text-[1.75em] font-semibold">{op.summary}</h1>
+      <h1 className="mb-4">{op.summary}</h1>
       <Endpoint method={method} path={path} />
       {op.description && <Markdown text={op.description} />}
 
@@ -83,9 +83,9 @@ function Endpoint({ method, path }: { method: string; path: string }) {
   const [copied, setCopied] = useState(false);
 
   return (
-    <div className="mb-8 flex items-center gap-3 border px-3 py-2.5">
+    <div className="mb-8 flex items-center gap-3 bg-(--code-bg) px-3 py-2.5">
       <MethodBadge method={method} />
-      <code className="min-w-0 flex-1 truncate font-mono text-[0.9375rem]">{path}</code>
+      <code className="min-w-0 flex-1 truncate font-mono text-[0.875rem] text-fd-foreground">{path}</code>
       <button
         type="button"
         aria-label="Copy path"
@@ -175,7 +175,7 @@ function Responses({ operation }: { operation: Operation }) {
                 aria-pressed={s === status}
                 className={`px-1.5 font-mono text-[0.8125rem] transition-colors ${
                   s === status
-                    ? 'bg-fd-secondary text-fd-foreground'
+                    ? 'bg-(--shade-strong) text-fd-foreground'
                     : 'text-fd-muted-foreground hover:text-fd-foreground'
                 }`}
               >
@@ -195,11 +195,10 @@ function Responses({ operation }: { operation: Operation }) {
 function Section({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) {
   return (
     <section className="mt-12">
-      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 border-b pb-3">
-        <h2 className="text-xl font-semibold">{title}</h2>
+      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
+        <h2>{title}</h2>
         {typeof aside === 'string' ? <Pill>{aside}</Pill> : aside}
       </div>
-      {/* Its own box, so the first row's top rule drops under the heading's. */}
       <div>{children}</div>
     </section>
   );
@@ -247,9 +246,9 @@ function Field({
   const nested = schema && childObject(schema, r);
 
   return (
-    <div className="border-t py-5 first:border-t-0">
+    <div className="py-4">
       <div className="flex flex-wrap items-center gap-2">
-        <code className="font-mono text-[0.9375rem] font-semibold text-(--accent)">{name}</code>
+        <code className="font-mono text-[0.875rem] text-(--field-name)">{name}</code>
         <Pill>{type ?? (schema ? typeLabel(schema, r) : 'string')}</Pill>
         {required && <Pill tone="required">required</Pill>}
       </div>
@@ -265,7 +264,8 @@ function Field({
         </p>
       )}
       {nested && (
-        <div className="mt-4 border-s ps-5">
+        // Nested fields indent under their parent, behind a rule.
+        <div className="mt-3 border-s border-(--line) ps-5">
           <Fields schema={nested} />
         </div>
       )}
@@ -303,7 +303,7 @@ function Options({ values }: { values: unknown[] }) {
             type="button"
             aria-expanded={all}
             onClick={() => setAll((a) => !a)}
-            className="inline-flex items-center gap-1 border bg-fd-secondary px-1.5 py-0.5 text-xs text-fd-secondary-foreground transition-colors hover:bg-fd-accent"
+            className="inline-flex items-center gap-1 bg-(--shade) px-1.5 py-0.5 text-xs text-fd-foreground transition-colors hover:bg-(--shade-strong)"
           >
             {all ? 'Show less' : 'Show all'}
             <ChevronDown className={`size-3.5 transition-transform ${all ? 'rotate-180' : ''}`} />
@@ -317,10 +317,8 @@ function Options({ values }: { values: unknown[] }) {
 function Pill({ children, tone }: { children: ReactNode; tone?: 'required' }) {
   return (
     <span
-      className={`inline-flex items-center px-2 py-0.5 font-mono text-[0.8125rem] leading-5 ${
-        tone === 'required'
-          ? 'bg-fd-error/10 text-fd-error'
-          : 'bg-fd-secondary text-fd-secondary-foreground'
+      className={`inline-flex items-center px-1.5 py-0.5 font-mono text-[0.75rem] leading-4 ${
+        tone === 'required' ? 'bg-fd-error/10 text-fd-error' : 'bg-(--shade-strong) text-fd-muted-foreground'
       }`}
     >
       {children}
@@ -351,15 +349,13 @@ function inline(text: string): ReactNode[] {
   return text.split(/(`[^`]+`|\[[^\]]+\]\([^)]+\))/g).map((part, i) => {
     if (part.startsWith('`')) {
       return (
-        <code key={i} className="bg-fd-secondary px-1 py-0.5 font-mono text-[0.875em]">
-          {part.slice(1, -1)}
-        </code>
+        <code key={i}>{part.slice(1, -1)}</code>
       );
     }
     const link = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part);
     if (link) {
       return (
-        <a key={i} href={link[2]} className="underline underline-offset-2">
+        <a key={i} href={link[2]}>
           {link[1]}
         </a>
       );

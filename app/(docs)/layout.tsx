@@ -60,9 +60,8 @@ export default function Layout({ children }: LayoutProps<"/">) {
 // The sidebar's view of the tree, which the page's breadcrumb shares:
 //
 // - Each section's index page (Services and Skills Overview, the API
-//   Reference Overview)
-//   sits outside the section's children, so the sidebar would skip it. It
-//   goes first in the list instead, or just after a leading separator.
+//   Reference Overview) sits outside the section's children, so the sidebar
+//   would skip it. It goes first in the list instead, above any heading.
 // - Names truncate on one line. Sidebar items lay a name out as bare text in
 //   a flex row, which wraps but never ends in "...", so it goes in a span.
 // - Reference pages lead with their method in a bordered badge.
@@ -79,9 +78,7 @@ function sidebarNode(node: PageTree.Node): PageTree.Node {
 
   const children = node.children.map(sidebarNode);
   if (node.root && node.index) {
-    // After a leading separator, so an index sits under its heading.
-    const at = children[0]?.type === "separator" ? 1 : 0;
-    children.splice(at, 0, sidebarNode(node.index));
+    children.unshift(sidebarNode(node.index));
   }
   return {
     ...node,

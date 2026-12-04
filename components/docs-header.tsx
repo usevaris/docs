@@ -17,7 +17,7 @@ import type { Section } from './section-switcher';
  * It sits a little below the top of the window and stays there as the page
  * scrolls. Scrolling down fades its surface and the section names into the
  * background; the mark and the actions stay. Scrolling up, from
- * anywhere on the page, fades them back.
+ * anywhere on the page, or reaching the footer, fades them back.
  * It never moves: only its opacity changes, so it never slides into the top
  * of the window. Below md it's hidden, and Fumadocs' own header takes its
  * place.
@@ -51,16 +51,32 @@ export function DocsHeader({ sections }: { sections: Section[] }) {
 // strip fades out or back. Stops a trackpad's jitter from flickering it.
 const SCROLL_STEP = 8;
 
-/** True while the reader is scrolling down, false once they scroll up or reach the top. */
+/**
+ * True while the reader is scrolling down, false once they scroll up, reach
+ * the top, or reach the footer. At the footer the sidebars end, and their
+ * last items would show through the faded strip behind the mark and the
+ * actions, so the strip comes back to cover them.
+ */
 function useHiddenOnScrollDown() {
   const [hidden, setHidden] = useState(false);
   const last = useRef(0);
+  const atFooter = useRef(false);
+
+  useEffect(() => {
+    const footer = document.getElementById('docs-footer');
+    const observer = new IntersectionObserver(([entry]) => {
+      atFooter.current = entry.isIntersecting;
+      if (entry.isIntersecting) setHidden(false);
+    });
+    if (footer) observer.observe(footer);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     last.current = window.scrollY;
     function onScroll() {
       const y = window.scrollY;
-      if (y <= 0) {
+      if (y <= 0 || atFooter.current) {
         setHidden(false);
       } else if (y - last.current > SCROLL_STEP) {
         setHidden(true);

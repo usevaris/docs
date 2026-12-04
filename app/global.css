@@ -13,7 +13,7 @@
    through the theme switch.
 
    Orange is used sparingly, as the old blue was: the current section,
-   the current page's mark, and API field names. Everything else, links and the current page included,
+   the current page's mark, and inline code. Everything else, links and the current page included,
    stays graphite, so the page reads quietly. Orange text on a light
    surface is orange 700, never signal orange.
    --------------------------------------------------------------------------- */
@@ -37,6 +37,8 @@
      one, graphite 300 under the pointer. */
   --marker-hover: #a8a59e;
   --toc-hover: var(--line-strong);
+  /* Field names on API reference pages, in the code's function blue. */
+  --field-name: #1d5fb8;
   /* The highlight under emphasis, as on the website: orange 50. */
   --emphasis-bg: #fff2eb;
   /* The short marks at the ends of the frame's lines, as on the website. */
@@ -44,7 +46,7 @@
   --brand: #ff5b14;
   --brand-hover: #e2480a;
   --on-brand: #15140f;
-  /* Orange for text, used only for API field names. */
+  /* Orange for text: the current section, and the tone of inline code. */
   --accent: #b23807;
 
   --color-fd-background: var(--surface);
@@ -85,6 +87,7 @@
   --emphasis-bg: color-mix(in srgb, var(--brand) 16%, transparent);
   --marker-hover: #4f4d48;
   --toc-hover: #26241f;
+  --field-name: #7eaaff;
   --tick: #34322d;
   --brand-hover: #ff7838;
   --accent: #ff7838;
@@ -323,12 +326,13 @@ body {
 }
 
 /* Section headings (meta.json separators, drawn as a p) sit at the items'
-   left edge, outdented from their names, in small dimmed capitals.
+   left edge, outdented from their names, in small dimmed capitals: 11px at
+   the medium weight, so they stay under the items.
    Fumadocs pads them with an inline style, hence !important. */
 #nd-sidebar p {
   padding-inline-start: 0 !important;
-  font-size: 0.75rem;
-  font-weight: 500;
+  font-size: 0.6875rem;
+  font-weight: 400;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--muted);
@@ -638,15 +642,16 @@ body {
   }
 
   /* Rows run the sidebar's full width, so the whole row is the target.
-     Names and section headings start on one line, 16px in from the frame's
-     line. Fumadocs indents both with an inline style, hence !important. */
+     Section headings start 16px in from the frame's line, and the names
+     under them 6px further in. Fumadocs indents both with an inline style,
+     hence !important. */
   #nd-sidebar .overscroll-contain {
     padding-inline: 0;
     padding-top: 1.5rem;
   }
 
   #nd-sidebar .overscroll-contain :is(a, button) {
-    padding-inline: 1rem 0.75rem !important;
+    padding-inline: 1.375rem 0.75rem !important;
   }
 
   #nd-sidebar .overscroll-contain p {
@@ -728,6 +733,12 @@ body {
   [data-layout-main] {
     padding-inline-start: var(--docs-numbers);
   }
+
+  /* API reference pages have no numbers margin: its width goes to the
+     examples column, from xl up. */
+  #docs-frame:has([data-layout-content][data-full='true']) {
+    --docs-numbers: 0px;
+  }
 }
 
 @media (width >= 80rem) {
@@ -737,9 +748,10 @@ body {
   }
 
   /* API reference pages have no table of contents; their examples fill a
-     wider right column instead (components/api-page.tsx). */
+     wider right column instead (components/api-page.tsx), which takes the
+     width of the numbers margin too. */
   #docs-frame:has([data-layout-content][data-full='true']) {
-    --docs-right: 24rem;
+    --docs-right: 27.5rem;
   }
 
   #nd-docs-layout {
@@ -833,7 +845,7 @@ body {
      left edge on the line. */
   #docs-frame [data-layout-content][data-full='true'] {
     max-width: none;
-    padding-inline-end: 0;
+    padding-inline: 4rem 0;
   }
 
   /* Side by side whatever the container's width, which the operation
@@ -848,16 +860,27 @@ body {
 
   .api-layout > :first-child {
     flex: 1 1 auto;
-    padding-inline-end: 2.5rem;
+    padding-inline-end: 4rem;
   }
 
+  /* Previous and next stay under the text, clear of the examples. */
+  #docs-frame [data-layout-content][data-full='true'] .page-footer {
+    max-width: min(560px, calc(100% - var(--docs-right) - 4rem));
+  }
+
+  /* The examples scroll on their own, inside the window, so a long example
+     can be read through without moving the text beside it. */
   .api-examples {
     position: sticky;
     top: calc(var(--fd-docs-row-1) + 2rem);
+    max-height: calc(100dvh - var(--fd-docs-row-1) - 4rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
     flex: none;
     width: var(--docs-right);
     max-width: none !important;
-    padding-inline: 1rem;
+    padding-inline: 0;
   }
 }
 
@@ -968,7 +991,7 @@ button:not(:disabled) {
   --code-bg: color-mix(in srgb, var(--fg) 4%, var(--color-fd-background));
   --code-inline-bg: color-mix(in srgb, var(--fg) 7%, transparent);
   /* Orange 700 with a little ink in it: clearly orange, clear of the body
-     text, and a touch deeper than the API's field names. */
+     text, and a touch deeper than the current section's name. */
   --code-inline-fg: color-mix(in srgb, var(--accent) 80%, var(--fg));
 }
 
@@ -1127,26 +1150,36 @@ html > body[data-scroll-locked] {
 /* ---------------------------------------------------------------------------
    The footer (components/docs-footer.tsx)
 
-   A thin band across the whole frame, as on the website: the copyright on
-   the left, in line with the sidebar's items, and the website's links on
-   the right. From lg up the inner lines stop at its top, each with a tick
-   just above it, and the outer lines run on down its sides to ticks at the
-   foot of the page.
+   A thin band across the whole window, as the strip is, with one rule at
+   its top. Its contents stay in the frame: the copyright on the left, in
+   line with the sidebar's items, and the website's links on the right. From
+   lg up every line of the frame stops at its top, with a tick just above
+   it.
+
+   The band reaches the window's edges with negative margins of half the
+   difference between the window and the frame, padded back by the same, so
+   its inner box keeps the frame's width.
    --------------------------------------------------------------------------- */
 #docs-footer {
   position: relative;
   z-index: 1;
+  margin-inline: calc(50% - 50vw);
+  padding-inline: calc(50vw - 50%);
+  border-top: 1px solid var(--frame-line);
+  background-color: var(--color-fd-background);
+  font-size: 0.8125rem;
+  letter-spacing: 0.01em;
+  color: var(--muted);
+}
+
+.docs-footer-inner {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem 1.5rem;
   padding: 1rem;
-  border-top: 1px solid var(--frame-line);
-  background-color: var(--color-fd-background);
-  font-size: 0.8125rem;
-  letter-spacing: 0.01em;
-  color: var(--muted);
 }
 
 #docs-footer ul {
@@ -1165,44 +1198,111 @@ html > body[data-scroll-locked] {
 }
 
 @media (width >= 64rem) {
-  #docs-footer {
-    border-inline: 1px solid var(--frame-line);
-  }
-
-  /* Ticks: on the three inner lines, just above the footer, and on the two
-     outer lines at the foot of the page. Same positions as the frame's lines;
-     the footer spans the frame exactly. */
-  #docs-footer::before,
-  #docs-footer::after {
+  /* Ticks on all five lines, just above the footer, where each one stops. */
+  .docs-footer-inner::before {
     content: '';
     position: absolute;
-    left: -1px;
-    right: -1px;
+    bottom: 100%;
+    left: 0;
+    right: 0;
     height: 0.625rem;
+    background-image:
+      linear-gradient(var(--tick), var(--tick)),
+      linear-gradient(var(--tick), var(--tick)),
+      linear-gradient(var(--tick), var(--tick)),
+      linear-gradient(var(--tick), var(--tick)),
+      linear-gradient(var(--tick), var(--tick));
     background-repeat: no-repeat;
     background-size: 1px 100%;
-    pointer-events: none;
-  }
-
-  #docs-footer::before {
-    bottom: 100%;
-    background-image:
-      linear-gradient(var(--tick), var(--tick)),
-      linear-gradient(var(--tick), var(--tick)),
-      linear-gradient(var(--tick), var(--tick));
-    background-position:
-      var(--docs-left) 0,
-      calc(var(--docs-left) + var(--docs-numbers)) 0,
-      calc(100% - var(--docs-right)) 0;
-  }
-
-  #docs-footer::after {
-    bottom: 0;
-    background-image:
-      linear-gradient(var(--tick), var(--tick)),
-      linear-gradient(var(--tick), var(--tick));
     background-position:
       0 0,
+      var(--docs-left) 0,
+      calc(var(--docs-left) + var(--docs-numbers)) 0,
+      calc(100% - var(--docs-right)) 0,
       100% 0;
+    pointer-events: none;
   }
+}
+
+/* ---------------------------------------------------------------------------
+   API reference pages (components/api-operation.tsx)
+
+   The readable column in the guides' type: body text at 15px, weight 300,
+   82% ink; section headings at 20px, weight 350. Field descriptions sit a
+   step smaller and quieter. No rules between rows or under headings: the
+   frame's lines rule the page, and space and shade do the rest. Inline code
+   and links read as they do in the guides.
+   --------------------------------------------------------------------------- */
+.api-body {
+  font-size: 0.9375rem;
+  line-height: 1.62;
+  font-weight: 300;
+  color: color-mix(in srgb, var(--fg) 82%, transparent);
+  text-wrap: pretty;
+}
+
+.api-body h2 {
+  font-size: 1.25rem;
+  line-height: 1.25;
+  font-weight: 350;
+  letter-spacing: -0.014em;
+  color: var(--fg);
+}
+
+.api-body p > code {
+  padding: 0.125em 0.375em;
+  background: var(--code-inline-bg);
+  color: var(--code-inline-fg);
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+}
+
+.api-body p > a {
+  color: color-mix(in srgb, var(--fg) 55%, transparent);
+  transition: color 150ms ease;
+}
+
+.api-body p > a:hover {
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+
+/* ---------------------------------------------------------------------------
+   The API examples column (Fumadocs' request and response examples)
+
+   Held by the frame's lines alone: no padding at its sides, and no borders,
+   rounding, or fills on the boxes inside it. Only the code has a
+   background; the tab names sit on the page, in line with the code's text.
+   A tab name keeps its underline when selected.
+   --------------------------------------------------------------------------- */
+.api-examples *:not([role='tab']) {
+  border-width: 0;
+}
+
+.api-examples * {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.api-examples :not(figure.shiki, figure.shiki *) {
+  background-color: transparent;
+}
+
+.api-examples [role='tablist'] {
+  padding-inline: 1rem;
+}
+
+.api-examples [role='tabpanel'] {
+  padding: 0;
+}
+
+.api-examples figure.shiki {
+  margin: 0;
+}
+
+/* Room between the request and the responses. */
+.api-examples > .prose-no-margin > * + * {
+  margin-top: 1.5rem;
 }
