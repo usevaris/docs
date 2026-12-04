@@ -3,7 +3,7 @@
   "icon": "SquareTerminal",
   "root": true,
   "pages": [
-    "---Local development---",
+    "---CLI---",
     "install",
     "login",
     "init",
