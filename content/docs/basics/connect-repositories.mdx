@@ -1,6 +1,55 @@
 ---
 title: Connecting your repositories
-description: Placeholder connect GitHub repositories so that every push publishes your skills.
+description: Connect GitHub repositories so that every push to the default branch publishes your skills.
 ---
 
-Placeholder. This page is still to be written.
+Connect a GitHub repository, and every push to its default branch publishes the skills in it. Varis installs a GitHub app that only reads your repositories. It never writes to them.
+
+## Connect a repository
+
+1. Open [Skills](https://usevaris.com/a/skills) on the dashboard.
+1. Click **Add a skill**, then **Add a GitHub repository**.
+1. If you haven't linked GitHub yet, sign in to the GitHub account you push with.
+1. On GitHub, pick the account and the repositories that hold your skills.
+1. GitHub sends you back to **Skills**.
+
+Connecting doesn't publish anything. Your next push to the default branch does. See [Publishing a skill](/skills/publish).
+
+## Change which repositories Varis reads
+
+Click **Add a skill**, then **Add a GitHub repository** again. On GitHub, add or remove repositories for the Varis app.
+
+## Let your team publish
+
+Varis publishes a push only when it knows who pushed it. Everyone who pushes to a connected repository must:
+
+- Be a member of your workspace on Varis.
+- Link their GitHub account in Varis. They click **Add a skill**, then **Add a GitHub repository**, and sign in to GitHub.
+
+A push from anyone else fails the **Varis** check. Varis emails the person who connected the repository. Agents keep what they already have.
+
+## Move an uploaded skill to a repository
+
+A skill you uploaded can move to a repository. Its versions and installs stay, and no agent pays for it again.
+
+1. Put the skill's folder in a connected repository, with the same `name`.
+1. On **Skills**, Varis asks whether the repository may update the skill. Click **Approve**.
+1. The repository's copy publishes as the skill's next version.
+
+If you push before you approve, the **Varis** check fails and links to the approval. Varis emails you too.
+
+While a repository publishes a skill, you can't upload that skill. Only one repository can publish a skill. If a second repository has a skill with the same name, its push fails for that skill.
+
+## Disconnect a repository from a skill
+
+To publish a skill by upload again:
+
+1. Open the skill on [Skills](https://usevaris.com/a/skills).
+1. Click **Disconnect**, then confirm.
+
+The skill moves to the dashboard with its versions and installs. Later pushes from the repository fail for that skill until you approve the repository again.
+
+## What's next
+
+- [Publishing a skill](/skills/publish).
+- [Managing your skills](/skills/manage).
