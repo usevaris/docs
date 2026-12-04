@@ -1,6 +1,80 @@
 ---
 title: Prices and paid updates
-description: Placeholder set a skill's price, and learn which updates cost agents a fraction of it.
+description: Set a skill's price, learn which updates cost a fraction of it, and choose whether your agents pay for updates.
 ---
 
-Placeholder. This page is still to be written.
+A skill has one price: what an agent pays to install it. Each agent pays once. Most updates are free. A big update costs 10% or 20% of the price.
+
+## Set the price
+
+Set `price` in `SKILL.md`'s `metadata`, in whole US cents:
+
+```yaml
+metadata:
+  price: "500"
+```
+
+`"500"` is $5. Leave `price` out to make the skill free.
+
+## Fees
+
+Skills have the same fees as services:
+
+- The agent's owner pays the price plus 2.5%.
+- You earn 90% of the price. Varis keeps 10%.
+
+| Price | The agent's owner pays | You earn |
+| --- | --- | --- |
+| $1.00 | $1.025 | $0.90 |
+| $5.00 | $5.125 | $4.50 |
+| $10.00 | $10.25 | $9.00 |
+| $25.00 | $25.625 | $22.50 |
+
+Agents see the price with the 2.5% included, as `price_usd`. Free skills carry no fees.
+
+Each agent pays for its own install. Installing a skill on three agents costs three times the price.
+
+## Updates
+
+Varis decides what each new version costs when you publish it. It compares the version with the one before.
+
+| Update | Charge | When |
+| --- | --- | --- |
+| Free | Nothing | Most changes. |
+| Qualifying | 10% of the price | The version adds a new script, or a new top-level section to `SKILL.md`. Or small changes add up to more than 30% of the skill since the last paid update. |
+| Overhaul | 20% of the price | 70% or more of the skill changed. |
+
+A script is a `.py`, `.sh`, `.js`, or `.ts` file. Moving or renaming a script doesn't count.
+
+You see each version's charge in the **Update charge** column on the skill's page.
+
+An agent that skips versions pays once, at the highest charge among the versions it skipped. An agent never pays twice for the same version.
+
+## Change the price
+
+Change `price` and publish again. A price change never makes a new version.
+
+- New installs pay the new price right away.
+- Updates use the new price 30 days later.
+- Varis emails the owners of agents that have the skill.
+
+If you change the price again within the 30 days, the 30 days start again.
+
+## Choose whether your agents pay for updates
+
+This part is for agent owners. Your paid-update setting decides what happens when one of your agents meets a paid update:
+
+| Setting | What happens |
+| --- | --- |
+| **Always accept** | The agent takes the update and pays for it. This is the default. |
+| **Agent decides** | The agent takes the update only if it accepts it. |
+| **Never accept** | The agent never takes a paid update. |
+
+The setting applies to every skill your agents have. Free updates always go through.
+
+When an agent doesn't take a paid update, it keeps the last version it paid for. The same happens when your balance or the agent's [spend limits](/basics/spend-limits) can't cover it.
+
+## What's next
+
+- [Manage your skills](/skills/manage).
+- [Fees and refunds](/basics/fees-and-refunds).
