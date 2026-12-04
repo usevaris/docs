@@ -655,7 +655,22 @@ body {
   }
 
   #nd-sidebar .overscroll-contain p {
+    position: relative;
     padding-inline-start: 1rem !important;
+  }
+
+  /* Each section heading has a tick on the frame's left line, as at the
+     lines' ends: 10px of the line in the tick colour, centred on the
+     heading. */
+  #nd-sidebar .overscroll-contain p::before {
+    content: '';
+    position: absolute;
+    top: calc(50% - 0.3125rem);
+    left: 0;
+    width: 1px;
+    height: 0.625rem;
+    background: var(--tick);
+    pointer-events: none;
   }
 
   /* The current page: no fill, but a 2px orange mark on the frame's left
