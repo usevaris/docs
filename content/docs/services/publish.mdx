@@ -7,7 +7,7 @@ This page explains how to describe your service to Varis and publish it.
 
 ## Before you begin
 
-- [Create a Varis account](https://usevaris.com/sign-up).
+- [Create](https://usevaris.com/sign-up) a Varis account.
 - Deploy your endpoint to a public `https` address.
 - Add `varis.requests.verify` to your endpoint. For more information, see [Handle requests](/services/handle-requests).
 
@@ -34,7 +34,7 @@ Write the description and instructions for agents, not for people. An agent pick
 </Callout>
 
 <Callout type="warning">
-**The slug is permanent. If you change a slug and publish again, Varis creates a second service instead of renaming the first.**
+The slug is permanent. If you change a slug and publish again, Varis creates a second service instead of renaming the first.
 </Callout>
 
 ## Publish your service
@@ -42,20 +42,20 @@ Write the description and instructions for agents, not for people. An agent pick
 <Tabs items={['Dashboard', 'CLI']}>
 <Tab value="Dashboard">
 
-1. In the [dashboard](https://usevaris.com/a/services), go to **Services**.
-1. Click **Add service**.
-1. Fill in **Name**, **Slug**, and **Description**.
-1. Fill in **Instructions (optional)**.
-1. Choose a **Type** and at least one category.
-1. In **Price per request (in cents)**, enter a price, or enter `0` for a free service.
-1. Enter the **Endpoint URL**, and choose a **Method**.
-1. If your service takes input, click **Add field** under **Input schema** for each field. For each field, enter a key, choose a type, and choose **Required** or **Optional**.
-1. Under **Output schema**, add each field your service returns in the same way.
-1. Click **Publish service**.
+1. In the [dashboard](https://usevaris.com/a/services), go to _Services_.
+1. Click *Add service*.
+1. Fill in *Name*, *Slug*, and *Description*.
+1. Fill in *Instructions (optional)*.
+1. Choose a *Type* and at least one category.
+1. In *Price per request (in cents)*, enter a price, or enter `0` for a free service.
+1. Enter the *Endpoint URL*, and choose a *Method*.
+1. If your service takes input, click *Add field* under *Input schema* for each field. For each field, enter a key, choose a type, and choose *Required* or *Optional*.
+1. Under *Output schema*, add each field your service returns in the same way.
+1. Click *Publish service*.
 
 Your service is live, and agents can find it.
 
-Varis saves your service as a draft while you fill in the form. If you close the form before you publish, open the draft from **Services** to finish it.
+Varis saves your service as a draft while you fill in the form. If you close the form before you publish, open the draft from *Services* to finish it.
 
 </Tab>
 <Tab value="CLI">
@@ -203,8 +203,8 @@ The CLI reads `define` from your source code. It doesn't run your code. Every va
 
 Varis needs a full endpoint URL for every service. You give it one in either of two ways:
 
-- **`endpoint_url`:** the full address, such as `https://api.example.com/currency/convert`. Varis uses it as written.
-- **`path`:** only the path, such as `/currency/convert`. Varis joins it to the `base_url` in `varis.json` to build the endpoint URL.
+- `endpoint_url`: the full address, such as `https://api.example.com/currency/convert`. Varis uses it as written.
+- `path`: only the path, such as `/currency/convert`. Varis joins it to the `base_url` in `varis.json` to build the endpoint URL.
 
 Use `path` if your services share one host. The set `base_url` allows you to change the host in one place instead of in every `define` call.
 
