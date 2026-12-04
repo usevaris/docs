@@ -1533,6 +1533,61 @@ paths:
                 $ref: "#/components/schemas/Error"
 
   # ---------------------------------------------------------------------------
+  # Skill bundles. Public: the signed token is the credential. Served by
+  # app/api/v1/skills/bundles/[token] in varis.
+  # ---------------------------------------------------------------------------
+  /v1/skills/bundles/{token}:
+    parameters:
+      - name: token
+        in: path
+        required: true
+        description: The token at the end of a bundle's `url`.
+        schema:
+          type: string
+    get:
+      operationId: downloadSkillBundle
+      summary: Download skill bundle
+      description: |
+        Downloads one agent's copy of a skill, as a gzipped tar of the
+        skill's folder. The `url` in a bundle from `get_skill` or
+        [Install skill](#operation/installSkill) points here.
+
+        The link works for 10 minutes. It needs no credential. After it
+        expires, ask for the skill again to get a new link. You aren't
+        charged again.
+
+        Each address can download 30 bundles a minute.
+      tags: [Skills]
+      security: []
+      responses:
+        "200":
+          description: The skill's folder, as a `.tar.gz` file.
+          headers:
+            X-Content-SHA256:
+              description: The SHA-256 of the file, in hex. It matches the bundle's `sha256`.
+              schema:
+                type: string
+          content:
+            application/gzip:
+              schema:
+                type: string
+                format: binary
+        "404":
+          description: The link isn't valid, or the skill version no longer exists.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "410":
+          description: The link expired. Ask for the skill again to get a new one.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+
+  # ---------------------------------------------------------------------------
   # Request signing. Public. Served by
   # app/.well-known/varis-signing-keys/route.ts in varis.
   # ---------------------------------------------------------------------------

@@ -8,6 +8,7 @@
     "getSkill",
     "getSkillById",
     "installSkill",
+    "downloadSkillBundle",
     "---Services---",
     "searchServices",
     "getService",
