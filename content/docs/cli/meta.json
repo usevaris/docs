@@ -8,8 +8,8 @@
     "login",
     "init",
     "build",
-    "publish",
     "local-development",
+    "publish",
     "uninstall"
   ]
 }
