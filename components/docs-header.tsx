@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { DocsHomeBand } from "./docs-home-band";
 import { DocsTabs } from "./docs-tabs";
 import { Logo } from "./logo";
 import { StripActions } from "./strip-actions";
@@ -37,6 +38,7 @@ export function DocsHeader({ sections }: { sections: Section[] }) {
           window, so the page scrolls under it rather than up to the edge. */
       }
       <div id="docs-top" aria-hidden="true" />
+      {home && <DocsHomeBand />}
       <header id="docs-header" data-hidden={home || hidden}>
         <div id="docs-header-strip">
           {

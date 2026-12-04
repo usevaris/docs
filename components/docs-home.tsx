@@ -50,7 +50,8 @@ const sections = [
 
 /**
  * The docs home page at /docs: the pages most readers start from, then
- * every section.
+ * every section. The band above the title is drawn by the strip
+ * (docs-header.tsx), outside the page's flow.
  */
 export function DocsHome() {
   const pages = keyPages.flatMap((slug) => {

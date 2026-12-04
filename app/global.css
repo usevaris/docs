@@ -1081,6 +1081,48 @@ html > body[data-scroll-locked] {
   margin-bottom: 0.75rem;
 }
 
+/* The page sits above the band behind it. */
+.docs-home {
+  position: relative;
+  z-index: 1;
+}
+
+/* The band (components/docs-home-band.tsx), from md up: in the frame, not
+   the page's flow, so the title stays where it is. It runs from the top of
+   the window, between the line after the sidebar's margin and the line
+   before the right column, 1px clear of each, and fades out behind the
+   title and its lede. */
+.docs-home-band {
+  display: none;
+}
+
+@media (width >= 48rem) {
+  .docs-home-band {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: calc(var(--frame-margin) + var(--docs-left) + var(--docs-numbers) + 1px);
+    right: calc(var(--frame-margin) + var(--docs-right) + 1px);
+    height: 20rem;
+    overflow: hidden;
+    mask-image: linear-gradient(to bottom, #000 45%, transparent);
+  }
+
+  /* On the home page the strip stays bare, so the band above it shows
+     through too: no surface at the top of the window. */
+  #docs-frame:has(.docs-home) #docs-top {
+    background-color: transparent;
+  }
+
+  /* With no strip to cover them, the sidebar's items would rise into the
+     mark as the footer pushes the sidebar up. They start lower, level with
+     the page title: the article's 3.5rem top padding, less the first
+     item's own 0.5rem. */
+  #docs-frame:has(.docs-home) #nd-sidebar .overscroll-contain {
+    padding-top: 3rem;
+  }
+}
+
 .docs-home-lede {
   color: var(--muted);
 }
