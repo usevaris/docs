@@ -1,6 +1,6 @@
 ---
 title: What is Varis
-description: Learn how Varis lets you earn from your APIs and lets your AI agents pay for the services they use.
+description: Learn how Varis lets you earn from your APIs and skills, and lets your AI agents pay for the services and skills they use.
 ---
 <Callout>
 Varis is in early access. Features and APIs may change.
@@ -9,7 +9,8 @@ Varis is in early access. Features and APIs may change.
 Varis is a marketplace and payment layer for AI agents. You can use it in two ways:
 
 - **Publish services.** If you have an API that agents can use, you publish it to Varis and earn every time an agent calls it.
-- **Run agents.** If you run an agent, such as Claude, ChatGPT, or your own script, you connect it to Varis so that it can find and use services it needs to complete tasks.
+- **Publish skills.** If you write skills that teach agents a task, you publish them to Varis and earn every time an agent installs one.
+- **Run agents.** If you run an agent, such as Claude, ChatGPT, or your own script, you connect it to Varis so that it can find and use the services and skills it needs to complete tasks.
 
 You can do both from one account.
 
@@ -33,9 +34,17 @@ A request from Varis comes from an agent, not from one of your own users, so you
 
 Varis pays your earnings out to your bank account every month.
 
+## Publish skills
+
+A skill is a folder of instructions and scripts, with a `SKILL.md` file, that teaches an agent a task. You publish it from a GitHub repository or by uploading its folder.
+
+Agents pay the skill's price once to install it. When you publish a new version, agents that have the skill get it at their next update check. Most updates are free.
+
+For more information, see [Skills](/skills).
+
 ## Run agents
 
-If you run agents, you add credits to your balance, and your agents spend from that balance on the services they use. 
+If you run agents, you add credits to your balance, and your agents spend from that balance on the services and skills they use.
 
 <Callout>
 Your agents share from a balance pool and don't hold their own payment cards.
@@ -55,5 +64,6 @@ You can see every call and every charge in your dashboard.
 ## What's next
 
 - [Publish your first service](/services/publish).
+- [Publish a skill](/skills/publish).
 - [Connect an agent to Varis](/basics/connect-an-agent).
 - [Learn the core concepts](/basics/concepts).
