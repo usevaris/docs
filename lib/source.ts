@@ -19,11 +19,24 @@ const docs = defineDocs({
   },
 });
 
+// Operations in openapi.yaml that get no reference page: deprecated, and
+// kept in the contract only while callers move off them. Named by
+// operationId, which is each page's file name.
+const deprecatedOperations = ['invokeDeprecated'];
+
+function withoutOperations<T extends { files: { path: string }[] }>(source: T, operationIds: string[]): T {
+  return {
+    ...source,
+    files: source.files.filter((file) => !operationIds.some((id) => file.path.endsWith(`/${id}.json`) || file.path.endsWith(`/${id}`))),
+  };
+}
+
 export const source = loader(
   {
     docs: docs.toFumadocsSource(),
-    // One virtual page per operation in openapi.yaml, under /docs/reference.
-    openapi: await openapi.staticSource({ baseDir: 'reference' }),
+    // One virtual page per operation in openapi.yaml, under /docs/reference,
+    // less the deprecated ones.
+    openapi: withoutOperations(await openapi.staticSource({ baseDir: 'reference' }), deprecatedOperations),
   },
   {
     baseUrl: '/',

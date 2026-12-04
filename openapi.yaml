@@ -155,7 +155,7 @@ paths:
       # It moved here from /v1/invoke, so client.invoke() calls the new path.
       operationId: invoke
       # One line, shown in docs listings and IDE autocomplete.
-      summary: Invoke a service
+      summary: Invoke service
       # The long version. Markdown. This is where behaviour that the schema
       # cannot express goes.
       description: |
@@ -311,7 +311,7 @@ paths:
       - $ref: "#/components/parameters/InvocationId"
     get:
       operationId: getInvocation
-      summary: Get an invocation
+      summary: Get invocation
       description: |
         Returns the outcome of an earlier call, without running it again or
         charging: its progress while it runs, its output once it succeeds,
@@ -339,30 +339,15 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/InvocationSuccess"
-              examples:
-                success:
-                  summary: A call that succeeded
-                  value:
-                    invocation_id: var_invk_HgD8njwg3gkTca
-                    status: success
-                    replayed: true
-                    output:
-                      rate: 0.92
-                      converted: 92
-                    completed_at: "2026-11-01T10:15:04.212Z"
-                    request_id: var_req_fc8e8702-6a7f-4f3f-9147-748936e5fee1
-                outputNotKept:
-                  summary: A call that succeeded before Varis kept outputs
-                  value:
-                    invocation_id: var_invk_HgD8njwg3gkTca
-                    status: success
-                    replayed: true
-                    message: >-
-                      This call succeeded and was charged once. Its output
-                      wasn't cached, so it can't be returned again. Consider
-                      invoking the service again.
-                    completed_at: "2026-10-12T10:15:04.212Z"
-                    request_id: var_req_fc8e8702-6a7f-4f3f-9147-748936e5fee1
+              example:
+                invocation_id: var_invk_HgD8njwg3gkTca
+                status: success
+                replayed: true
+                output:
+                  rate: 0.92
+                  converted: 92
+                completed_at: "2026-11-01T10:15:04.212Z"
+                request_id: var_req_fc8e8702-6a7f-4f3f-9147-748936e5fee1
         "202":
           $ref: "#/components/responses/InvocationInProgress"
         "401":
@@ -404,7 +389,7 @@ paths:
       - $ref: "#/components/parameters/InvocationId"
     post:
       operationId: sendInvocationNotification
-      summary: Report on a call
+      summary: Send notification
       description: |
         Tells Varis how a call is going, from the provider's side: `started`,
         `running`, `completed` with a result, or `failed`. Authenticate with
@@ -686,7 +671,7 @@ paths:
   /v1/services:
     get:
       operationId: searchServices
-      summary: Search published services
+      summary: Search services
       description: |
         Returns published services only. Accepts either credential type.
 
@@ -805,7 +790,7 @@ paths:
 
     post:
       operationId: publishService
-      summary: Publish a service
+      summary: Publish service
       description: |
         Creates a service, or updates the existing one with the same `slug`
         under your ownership.
@@ -897,7 +882,7 @@ paths:
 
     get:
       operationId: getService
-      summary: Get a service
+      summary: Get service
       description: |
         Published services are readable by any credential. An agent, or any
         caller that doesn't own the service, gets it as discovery lists it,
@@ -924,10 +909,7 @@ paths:
                   - $ref: "#/components/schemas/OwnedService"
               examples:
                 listed:
-                  summary: Read by an agent
-                  description: |
-                    Anyone but the owner. `price_usd` is the charge, the
-                    3 cent price plus the 2.5% platform fee, rounded down.
+                  summary: Agent POV
                   value:
                     id: var_serv_ydZfZ9gKKe1tQe
                     slug: weather-with-rainfall
@@ -953,10 +935,7 @@ paths:
                     provider_name: National Geographic
                     price_usd: "0.0307"
                 owned:
-                  summary: Read by its owner
-                  description: |
-                    The service as its owner publishes it, with their own
-                    price in `price_cents`, `endpoint_url`, and `method`.
+                  summary: Service owner's POV
                   value:
                     id: var_serv_ydZfZ9gKKe1tQe
                     slug: weather-with-rainfall
@@ -993,7 +972,7 @@ paths:
 
     patch:
       operationId: updateService
-      summary: Update your own service
+      summary: Update service
       description: |
         Partial update. Omitted fields are left unchanged. Requires a signed-in
         developer who is a member of the owner named in
@@ -1071,7 +1050,7 @@ paths:
   /v1/cli/device/code:
     post:
       operationId: startDeviceAuthorisation
-      summary: Start a CLI sign-in
+      summary: Start sign-in
       description: |
         Starts `varis login`. Returns a device code for the CLI to poll with, a
         user code for the developer to enter at `verification_uri`, and how
@@ -1117,7 +1096,7 @@ paths:
   /v1/cli/device/token:
     post:
       operationId: exchangeDeviceCode
-      summary: Collect a CLI sign-in's token
+      summary: Get sign-in token
       description: |
         Poll this with the device code from `/v1/cli/device/code` every
         `interval` seconds. Until the developer decides, it answers
@@ -1198,7 +1177,7 @@ paths:
   /v1/cli/logout:
     post:
       operationId: logout
-      summary: Sign this machine out of the CLI
+      summary: Sign out
       description: |
         Revokes the device token that sends the request, and only that one.
         Other machines signed in as the same developer stay signed in; sign
@@ -1236,7 +1215,7 @@ paths:
   /v1/me/owners:
     get:
       operationId: listMyOwners
-      summary: List the owners you belong to
+      summary: List owners
       description: |
         The owners the signed-in developer is a member of, with their role in
         each. `varis init` shows these as a picker and writes the chosen
@@ -1274,7 +1253,7 @@ paths:
   /v1/me/agents:
     get:
       operationId: listMyAgents
-      summary: List your agents
+      summary: List agents
       description: |
         Your live agents in the owner named in `X-Varis-Owner-Identifier`:
         only the ones you created, because those are the agents you can
@@ -1320,7 +1299,7 @@ paths:
       - $ref: "#/components/parameters/SkillName"
     get:
       operationId: getSkill
-      summary: Get a skill
+      summary: Get skill
       description: |
         One listed skill by its handle: what it does, who publishes it, its
         install price, version, and licence. `varis skills add` shows this
@@ -1384,7 +1363,7 @@ paths:
         example: var_skll_Kq3vN8sT2wXyZa
     get:
       operationId: getSkillById
-      summary: Get a skill by ID
+      summary: Get skill by ID
       description: |
         One listed skill by its ID, as [Get a skill](#operation/getSkill)
         reads it by handle. The response carries the skill's `handle`, which
@@ -1442,7 +1421,7 @@ paths:
       - $ref: "#/components/parameters/SkillName"
     post:
       operationId: installSkill
-      summary: Install a skill on your agents
+      summary: Install skill
       description: |
         Installs the skill on each agent you name, or updates it on agents
         that already have it. `varis skills add` and `varis skills update`
