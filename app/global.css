@@ -543,6 +543,16 @@ body {
     display: flex;
     flex: none;
     align-items: center;
+    gap: 0.5rem;
+  }
+
+  /* "Docs" beside the mark, so readers know they're in the docs and not
+     on the website: a step above the section names, in full graphite. */
+  .docs-header-title {
+    font-size: 0.9375rem;
+    font-weight: 400;
+    line-height: 1;
+    color: var(--fg);
   }
 
   /* Open app, then search, GitHub, and the theme switch, at the strip's

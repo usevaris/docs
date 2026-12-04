@@ -1,11 +1,11 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
-import { DocsTabs } from './docs-tabs';
-import { Logo } from './logo';
-import { StripActions } from './strip-actions';
-import type { Section } from './section-switcher';
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { DocsTabs } from "./docs-tabs";
+import { Logo } from "./logo";
+import { StripActions } from "./strip-actions";
+import type { Section } from "./section-switcher";
 
 /**
  * The strip across the page near the top, from md up: the logo mark, the
@@ -27,15 +27,25 @@ export function DocsHeader({ sections }: { sections: Section[] }) {
 
   return (
     <>
-      {/* The breathing room above the strip. It stays at the top of the
-          window, so the page scrolls under it rather than up to the edge. */}
+      {
+        /* The breathing room above the strip. It stays at the top of the
+          window, so the page scrolls under it rather than up to the edge. */
+      }
       <div id="docs-top" aria-hidden="true" />
       <header id="docs-header" data-hidden={hidden}>
         <div id="docs-header-strip">
-          {/* The mark and the actions at the right end stay put when the strip
-              fades; the section names fade with it. */}
-          <Link href="/" aria-label="Varis Docs home" className="docs-header-logo">
-            <Logo markOnly />
+          {
+            /* The mark, with "Docs" beside it, and the actions at the right
+              end stay put when the strip fades; the section names fade with
+              it. */
+          }
+          <Link
+            href="/"
+            aria-label="Varis Docs home"
+            className="docs-header-logo"
+          >
+            <Logo markOnly={false} />
+            {/* <span className="docs-header-title">Docs</span> */}
           </Link>
           <div className="docs-header-fade">
             <DocsTabs sections={sections} />
@@ -63,7 +73,7 @@ function useHiddenOnScrollDown() {
   const atFooter = useRef(false);
 
   useEffect(() => {
-    const footer = document.getElementById('docs-footer');
+    const footer = document.getElementById("docs-footer");
     const observer = new IntersectionObserver(([entry]) => {
       atFooter.current = entry.isIntersecting;
       if (entry.isIntersecting) setHidden(false);
@@ -87,8 +97,8 @@ function useHiddenOnScrollDown() {
       }
       last.current = y;
     }
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   return hidden;
