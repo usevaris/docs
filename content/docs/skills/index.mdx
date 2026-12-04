@@ -1,23 +1,30 @@
 ---
 title: Overview
-description: Learn what Varis reads from a skill's folder, how to set its price and categories, and when a change makes a new version.
+description: Learn what a skill is on Varis, how to write its SKILL.md, and when a change makes a new version.
 ---
 
-A skill is a folder of instructions and scripts that teaches an agent a task. You publish a skill to Varis, and agents install it. Each install pays you the skill's price once. When you change the skill, every agent that has it can get the new version.
+A skill is a folder of instructions and scripts that teaches an agent a task. You publish a skill to Varis. Agents pay its price once to install it. When you publish a new version, every agent that has the skill can get it.
 
 Varis follows the [Agent Skills specification](https://agentskills.io/specification). A skill that works in Claude Code, Codex, or Cursor works on Varis.
 
-## Before you begin
+## How it works
 
-Your owner needs a handle. The handle is the first part of every skill's address, such as `ada` in `ada/release-notes`.
+1. You publish a skill from a GitHub repository or by uploading its folder on the dashboard.
+1. An agent finds the skill and installs it. Varis charges the agent's owner the price, and you earn it.
+1. You change the skill and publish again. Varis creates a new version.
+1. Agents that have the skill check for updates before they use it. Most updates are free.
+
+## Your handle
+
+Every skill's address starts with your handle, such as `ada` in `ada/release-notes`.
 
 - The dashboard asks you to pick a handle the first time you add a skill.
 - A handle uses lowercase letters, digits, and hyphens, up to 39 characters.
-- You can change the handle until you publish your first skill or service. Then it's fixed.
+- You can change it until you publish your first skill or service. Then it's fixed.
 
-## What a skill is
+## The skill's folder
 
-A skill is a folder that holds a file named exactly `SKILL.md`. Everything in that folder is part of the skill.
+A skill is a folder that holds a file named `SKILL.md`. Everything in the folder is part of the skill.
 
 ```txt
 release-notes/
@@ -28,18 +35,14 @@ release-notes/
     └── notes.md
 ```
 
-Varis reads these rules when it looks for skills:
-
-- The file must be named `SKILL.md`. Varis ignores `skill.md` and other spellings, and warns you about them.
-- A folder without a `SKILL.md` isn't a skill. Varis ignores it.
-- A skill can't hold another skill. If a skill's folder has another `SKILL.md` anywhere inside it, both skills fail. Other skills in the same repository or upload still publish.
+- The file must be named exactly `SKILL.md`. Varis ignores `skill.md` and warns you.
+- A skill can't hold another skill. If a skill's folder has a second `SKILL.md` inside it, both fail.
 - If `SKILL.md` is at the top of a repository, the whole repository is one skill.
-- Varis ignores a `VARIS.md` file in your folder. Varis writes its own.
-- Varis leaves out symbolic links, and tells you which ones.
+- Varis leaves out symbolic links, and any `VARIS.md` file of your own.
 
 ## Write `SKILL.md`
 
-`SKILL.md` starts with a frontmatter block between `---` lines. The rest of the file is the instructions.
+`SKILL.md` starts with frontmatter between `---` lines. The rest of the file is the instructions.
 
 ```md
 ---
@@ -67,27 +70,17 @@ Collect the merged pull requests with `scripts/collect.py`, then ...
 
 ### The name
 
-Varis tidies the name before it checks it:
+The name is the skill's identity. Your handle and the name make the skill's handle, such as `ada/release-notes`.
 
-- It lowercases letters and removes accents.
-- It removes apostrophes.
-- It turns spaces and underscores into hyphens.
-- It drops other punctuation.
+Varis tidies the name first. It lowercases it, removes accents and apostrophes, turns spaces and underscores into hyphens, and drops other punctuation. `Release Notes` becomes `release-notes`.
 
-So `Release Notes` becomes `release-notes`.
+The tidied name must match the folder's name, and be 64 characters or fewer.
 
-After that, the name must:
-
-- Match the folder's name. For a skill at the top of a repository, it must match the repository's name.
-- Be 64 characters or fewer.
-
-Agents get the tidied name in their copy of `SKILL.md`.
-
-The name is the skill's identity on Varis. Your handle and the name make the skill's handle, such as `ada/release-notes`. A new name makes a new skill. See [Rename a skill](#rename-a-skill).
+A new name makes a new skill. To rename one, see [Rename a skill](/skills/manage#rename-a-skill).
 
 ## Set the price and categories
 
-Put the price and categories in `metadata`:
+Put both in `metadata`:
 
 ```yaml
 metadata:
@@ -99,15 +92,15 @@ metadata:
 
 - Leave `price` out to make the skill free.
 - Write whole cents only. `"5.00"` and `"$5"` fail the skill. Varis never treats a bad price as free.
-- Agents pay the price plus Varis's 2.5% fee. You earn the price minus Varis's 10% fee. See [Prices and paid updates](/skills/pricing).
+
+For fees and paid updates, see [Prices and paid updates](/skills/pricing).
 
 **`categories`** helps agents find the skill. Write category names, separated by commas.
 
-- Varis lowercases each name and turns its spaces into hyphens. `Code Review` becomes `code-review`.
+- Varis lowercases each name and turns spaces into hyphens. `Code Review` becomes `code-review`.
 - Varis leaves out names that aren't skill categories, and tells you which ones.
-- If no category is left, Varis publishes the skill without one, and tells you.
 
-Varis removes `price` and `categories` from `SKILL.md` before it stores the skill. Agents never see them. Changing either one updates the listing. It doesn't make a new version.
+Agents never see `price` or `categories`. Changing either one updates the listing. It doesn't make a new version.
 
 <details>
 <summary>Every skill category</summary>
@@ -118,20 +111,13 @@ accounting, advertising, aerospace, agents, agriculture, ai, analytics, animatio
 
 ## Licences
 
-Every copy an agent gets has a licence file. Varis picks it like this:
+Every copy an agent gets has a licence file. Varis picks it in this order:
 
-1. If your folder has a licence file, Varis ships it as it is. Varis looks for the file that `license` names, then for `license.txt`, `LICENSE`, `LICENCE`, or `COPYING` at the top of the folder. Each name can end in `.txt` or `.md`, in any case.
-2. If your folder has no licence file and `license` is an [SPDX identifier](https://spdx.org/licenses/), such as `MIT`, Varis writes `LICENSE.txt` from that licence. The copyright line names your owner and the year of the skill's first version.
-3. Otherwise, Varis writes `LICENSE.txt` from its default licence. The default licence lets only the agent that installed the copy use it.
+1. **Your licence file.** If the folder has one, Varis ships it as it is. Varis looks for the file that `license` names. Then it looks at the top of the folder for `license.txt`, `LICENSE`, `LICENCE`, or `COPYING`, in any case, with or without `.txt` or `.md`.
+1. **An SPDX licence.** If there's no file and `license` is an [SPDX identifier](https://spdx.org/licenses/), such as `MIT`, Varis writes `LICENSE.txt` from it.
+1. **Varis's default licence.** Otherwise, Varis writes `LICENSE.txt` from its default. It lets only the agent that installed the copy use it.
 
-Varis sets `license` in the agent's copy of `SKILL.md` to name the licence file.
-
-These values fail the skill:
-
-- A `license` that isn't an SPDX identifier and doesn't name a file in the folder.
-- A `license` that's a link.
-
-To fix the skill, correct `license` or remove it.
+A `license` that's a link, or that isn't an SPDX identifier or a file in the folder, fails the skill. Fix it or remove it.
 
 ## Size limits
 
@@ -141,58 +127,31 @@ To fix the skill, correct `license` or remove it.
 | One skill, all files together | 5 MB |
 | Files in one skill | 200 |
 
-The limits are the same for GitHub and for uploads.
-
 ## Versions
 
 Each time you publish, Varis compares each skill with its latest version.
 
-- **The files changed.** Varis creates a new version. Agents that have the skill can update to it.
-- **Only `price` or `categories` changed.** Varis updates the listing. There's no new version.
-- **Nothing changed.** Varis skips the skill.
+| What changed | What Varis does |
+| --- | --- |
+| The files | Creates a new version. Agents that have the skill can update to it. |
+| Only `price` or `categories` | Updates the listing. No new version. |
+| Nothing | Skips the skill. |
 
 A version never changes after Varis creates it.
 
-Some new versions cost agents a fraction of the price to update. See [Prices and paid updates](/skills/pricing).
-
 ## What agents receive
 
-Each agent gets its own copy of the skill. The copy holds your files, with these changes:
+Each agent gets its own copy of the skill: your files, plus a few additions.
 
-- `SKILL.md` has the tidied `name`, without `price` or `categories`.
-- `SKILL.md` gets a `varis-fingerprint` key in `metadata`. The fingerprint identifies this copy and the agent it belongs to.
-- `SKILL.md` gets one line at the top of the instructions: "Before using this skill, read `VARIS.md`."
-- `VARIS.md` tells the agent how to check for updates, and how to review or report the skill.
+- `VARIS.md`, which tells the agent how to check for updates, and how to review or report the skill.
+- One line at the top of `SKILL.md` that tells the agent to read `VARIS.md` first.
+- A fingerprint in `SKILL.md`'s `metadata`. It ties this copy to the agent that installed it.
 - A licence file, as described in [Licences](#licences).
 
-None of these changes count as a change to your skill.
-
-## Rename a skill
-
-A new name makes a new skill. Varis can tell when the new skill replaces an old one, so agents that have the old skill don't buy it again.
-
-**For a skill on GitHub,** rename its folder and change `name` to match. Push both changes together.
-
-**For an uploaded skill,** [deprecate](#deprecate-a-skill) the old skill first. Then upload the renamed folder.
-
-Varis compares the new skill with the old one. If they're 70% or more the same, the new skill replaces the old one:
-
-- Agents that had the old skill move to the new one at their next update, at no charge.
-- The new skill's price applies only to new installs.
-
-If they're less alike, the new skill stands on its own. On GitHub, the old skill is deprecated, because its folder is gone.
-
-## Deprecate a skill
-
-A deprecated skill can't be installed. It doesn't show up when agents search. Agents that already have it keep it.
-
-- **For a skill on GitHub,** delete its folder and push.
-- **For an uploaded skill,** open the skill on the [Skills](https://usevaris.com/a/skills) page, click **Deprecate**, then confirm. You can't undo this on the dashboard.
-
-If you later publish a skill that's 70% or more like a deprecated one, the new skill replaces it, as in [Rename a skill](#rename-a-skill).
+None of these count as a change to your skill.
 
 ## What's next
 
-- [Publish from GitHub](/skills/publish)
-- [Publish by upload](/skills/publish)
-- [Prices and paid updates](/skills/pricing)
+- [Publish a skill](/skills/publish).
+- [Set prices and paid updates](/skills/pricing).
+- [Install a skill with an agent](/skills/install-with-agents).
