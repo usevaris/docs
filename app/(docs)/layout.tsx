@@ -5,6 +5,7 @@ import type * as PageTree from "fumadocs-core/page-tree";
 import { MethodBadge } from "@/components/method-badge";
 import { OpenAppLink } from "@/components/open-app-link";
 import { DocsHeader } from "@/components/docs-header";
+import { DocsFooter } from "@/components/docs-footer";
 import { Logo } from "@/components/logo";
 import { SectionSwitcher } from "@/components/section-switcher";
 import { githubUrl } from "@/lib/shared";
@@ -22,7 +23,8 @@ export default function Layout({ children }: LayoutProps<"/">) {
 
   return (
     // The ruled frame (global.css): hairlines down the page at its edges and
-    // either side of the article, with the strip across it near the top.
+    // either side of the article, with the strip across it near the top and
+    // the footer across its foot.
     <div id="docs-frame">
       <DocsHeader sections={sections} />
       <DocsLayout
@@ -50,6 +52,7 @@ export default function Layout({ children }: LayoutProps<"/">) {
       >
         {children}
       </DocsLayout>
+      <DocsFooter />
     </div>
   );
 }

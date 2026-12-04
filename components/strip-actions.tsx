@@ -13,7 +13,7 @@ export function StripActions() {
   return (
     <div className="docs-strip-actions">
       <OpenAppLink />
-      <div className="flex items-center gap-0.5">
+      <div className="flex items-center gap-1">
         <SearchTrigger hideIfDisabled aria-label="Search" className="docs-icon-button p-1 [&_svg]:size-4.5" />
         <a href={githubUrl} aria-label="GitHub" className="docs-icon-button p-1">
           <GitHubIcon />

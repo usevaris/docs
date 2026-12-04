@@ -51,13 +51,18 @@ ${body}`;
  * page of its own and redirects here.
  */
 export function sectionLandingUrl(folder: string): string | undefined {
-  const section = source
+  const section = sectionFolder(folder);
+  return section ? firstPageUrl(section) : undefined;
+}
+
+/** The section in content/docs/<folder>, as a node of the page tree. */
+export function sectionFolder(folder: string): PageTree.Folder | undefined {
+  return source
     .getPageTree()
     .children.find(
       (node): node is PageTree.Folder =>
         node.type === 'folder' && node.root === true && firstPageUrl(node)?.startsWith(`/${folder}/`) === true,
     );
-  return section ? firstPageUrl(section) : undefined;
 }
 
 function firstPageUrl(node: PageTree.Node): string | undefined {

@@ -24,6 +24,21 @@
   --muted: #6a6862;
   --line: #e4e3df;
   --line-strong: #cbc9c3;
+  /* The frame's hairlines: the lines down the page, the strip's borders,
+     and the home page's grid. */
+  --frame-line: var(--line);
+  /* A step toward the ink from the page: table rows, code blocks, and inline
+     code sit on it. Mixed from the ink, so it darkens the page in light mode
+     and lightens it in dark mode. */
+  --shade: color-mix(in srgb, var(--fg) 4%, transparent);
+  --shade-strong: color-mix(in srgb, var(--fg) 8%, transparent);
+  /* The marks on the frame's lines for the current page, section, and
+     heading, as the website's navigation draws them: orange for the current
+     one, graphite 300 under the pointer. */
+  --marker-hover: #a8a59e;
+  --toc-hover: var(--line-strong);
+  /* The highlight under emphasis, as on the website: orange 50. */
+  --emphasis-bg: #fff2eb;
   /* The short marks at the ends of the frame's lines, as on the website. */
   --tick: #a8a59e;
   --brand: #ff5b14;
@@ -63,7 +78,14 @@
   --muted: #a8a59e;
   --line: #37352f;
   --line-strong: #4f4d48;
-  --tick: #6a6862;
+  /* Dark borders sit higher than light ones so cards and tables hold their
+     edges, but the frame's lines step back as far from the surface as
+     they do in light mode, and the ticks with them. */
+  --frame-line: #171612;
+  --emphasis-bg: color-mix(in srgb, var(--brand) 16%, transparent);
+  --marker-hover: #4f4d48;
+  --toc-hover: #26241f;
+  --tick: #34322d;
   --brand-hover: #ff7838;
   --accent: #ff7838;
 
@@ -127,7 +149,7 @@ body {
    Type
 
    The website's type (app/(marketing)/site.css in the varis repository):
-   the page title at 32px, section headings at 24px, body text at 15px, and
+   the page title at 28px, section headings at 20px and 17px, body text at 15px, and
    small text at 12px. Both heading sizes sit at 350, a step under medium;
    body text at 300. Tracking tightens as size grows, and small text opens
    slightly. Leading runs the other way: tight on headings, open on body.
@@ -135,7 +157,7 @@ body {
    (components/api-operation.tsx).
    --------------------------------------------------------------------------- */
 #nd-page h1 {
-  font-size: 2rem;
+  font-size: 1.75rem;
   line-height: 1.12;
   font-weight: 350;
   letter-spacing: -0.02em;
@@ -143,7 +165,7 @@ body {
 }
 
 .guide-body h2 {
-  font-size: 1.5rem;
+  font-size: 1.25rem;
   line-height: 1.25;
   font-weight: 350;
   letter-spacing: -0.014em;
@@ -151,7 +173,7 @@ body {
 }
 
 .guide-body h3 {
-  font-size: 1rem;
+  font-size: 1.0625rem;
   line-height: 1.4;
   font-weight: 400;
   letter-spacing: -0.005em;
@@ -181,8 +203,93 @@ body {
   line-height: 1.5;
 }
 
-.guide-body :is(strong, b, dt, thead th) {
-  font-weight: 450;
+/* Emphasis, as the website marks the one line a reader mustn't miss: no
+   extra weight, but ink-coloured text on a light orange highlight,
+   underlined in the brand orange. Wraps line by line. */
+.guide-body :is(strong, b) {
+  padding: 0.05em 0.15em;
+  background: var(--emphasis-bg);
+  color: var(--fg);
+  font-weight: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--brand);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.22em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* In a link, a heading, or a table's head, bold carries nothing extra. */
+.guide-body :is(a, h1, h2, h3, h4, th) :is(strong, b) {
+  padding: 0;
+  background: none;
+  color: inherit;
+  text-decoration: none;
+}
+
+.guide-body dt {
+  font-weight: 400;
+  color: var(--fg);
+}
+
+/* Links: no underline, no weight, no colour of their own. They're fainter
+   than the body text, ink at 55% against its 82%, and on hover take full
+   ink and an underline. */
+.guide-body a:not([data-card]) {
+  color: color-mix(in srgb, var(--fg) 55%, transparent);
+  font-weight: inherit;
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+
+.guide-body a:not([data-card]):hover {
+  color: var(--fg);
+  opacity: 1;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+
+/* ---------------------------------------------------------------------------
+   Blocks in the article: tables, code blocks, and callouts
+
+   The frame's lines already rule the page, so the blocks inside it carry no
+   lines of their own. They're set apart by shade instead, and every shade
+   steps toward the ink: the page is the lightest surface in light mode and
+   the darkest in dark mode.
+   --------------------------------------------------------------------------- */
+.guide-body table {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.guide-body :is(th, td) {
+  border: 0 !important;
+}
+
+/* The head row sits a step further from the page than the shaded rows. */
+.guide-body th {
+  font-weight: 400;
+  color: var(--muted);
+  background: var(--shade-strong);
+}
+
+/* Under the head row, the rows alternate from the page's own shade, so the
+   first row steps back from the head. */
+.guide-body tbody tr:nth-child(even) {
+  background: var(--shade);
+}
+
+/* A last row on the page's shade has nothing to show where the table ends,
+   so it takes a hairline in the frame's colour. */
+.guide-body tbody tr:last-child:nth-child(odd) > :is(td, th) {
+  border-bottom: 1px solid var(--frame-line) !important;
+}
+
+/* Section dividers: none. The space around them stays. */
+.guide-body hr {
+  border-color: transparent;
 }
 
 /* Small text: captions, labels, the table of contents' heading. */
@@ -267,7 +374,7 @@ body {
      website keeps for its section numbers. From lg up. */
   --docs-numbers: 0px;
   /* The lines' colour, a step under the frame's tick marks. */
-  --rule: var(--line);
+  --rule: var(--frame-line);
 }
 
 #docs-top,
@@ -460,7 +567,7 @@ body {
   }
 
   /* The section names, with room between them, centred in the strip like
-     the mark. The current one is in orange, the brand's text orange. */
+     the mark. */
   #docs-tabs {
     display: flex;
     align-items: center;
@@ -473,14 +580,16 @@ body {
 
   /* Line height 1: Geologica's capitals then sit on the line box's middle
      (ascender 1950, descender 550, cap height 1400, in 2000 units), so
-     centring the box centres the letters. */
+     centring the box centres the letters. Other sections are in muted
+     graphite and darken on hover; the current one is in the brand's text
+     orange. */
   .docs-tab {
     display: block;
     flex: none;
     font-size: 0.875rem;
     line-height: 1;
     color: var(--muted);
-    transition: color 80ms;
+    transition: color 160ms ease;
   }
 
   .docs-tab:hover {
@@ -544,7 +653,7 @@ body {
     padding-inline-start: 1rem !important;
   }
 
-  /* The current page: no fill, but a thick orange mark on the frame's left
+  /* The current page: no fill, but a 2px orange mark on the frame's left
      line, as on the website. Hovering another row previews it in grey. */
   #nd-sidebar .overscroll-contain a[data-active='true'] {
     background-color: transparent;
@@ -554,8 +663,8 @@ body {
     content: '';
     position: absolute;
     inset: 0 auto 0 0;
-    width: 3px;
-    background: var(--line-strong);
+    width: 2px;
+    background: var(--marker-hover);
     opacity: 0;
     transition: opacity 160ms ease;
   }
@@ -605,10 +714,9 @@ body {
     pointer-events: none;
   }
 
+  /* The footer has the page's foot now, and draws its own ticks. */
   #docs-frame::after {
-    bottom: 0;
-    left: var(--frame-margin);
-    right: var(--frame-margin);
+    content: none;
   }
 
   #docs-top::before {
@@ -644,10 +752,20 @@ body {
 
   /* The table of contents, set like the website's sources in its right
      margin: small, quiet, compact, 1rem in from the line, with no track.
-     The headings in view take the link colour, as the website marks the
-     source a citation leads to. */
+     The headings in view are in full graphite, with a mark on the line in
+     the tick colour, as thin as the line, so the page has one orange mark.
+     Hovering another heading previews it a step fainter. The items reach to the line, so the mark can sit
+     on it; their text keeps 1rem from it. */
   #nd-toc {
-    padding-inline: 1rem;
+    padding-inline: 0 1rem;
+  }
+
+  #nd-toc #toc-title {
+    padding-inline-start: 1rem;
+  }
+
+  #nd-toc .overscroll-contain {
+    margin-inline-start: 0;
   }
 
   /* No "On this page" heading, just its icon. The words stay for screen
@@ -668,8 +786,9 @@ body {
   }
 
   #nd-toc a {
+    position: relative;
     padding-block: 0.3125rem;
-    padding-inline-start: 0 !important;
+    padding-inline-start: 1rem !important;
     font-size: 0.75rem;
     line-height: 1.5;
     letter-spacing: 0.01em;
@@ -679,19 +798,35 @@ body {
   /* Sub-headings indent under their heading. Fumadocs sets each item's
      indent inline by depth: 32px for an h3, 44px below that. */
   #nd-toc a[style*='32px'] {
-    padding-inline-start: 0.75rem !important;
+    padding-inline-start: 1.75rem !important;
   }
 
   #nd-toc a[style*='44px'] {
-    padding-inline-start: 1.5rem !important;
+    padding-inline-start: 2.5rem !important;
   }
 
-  #nd-toc a:hover {
+  #nd-toc a::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 1px;
+    background: var(--toc-hover);
+    opacity: 0;
+    transition: opacity 160ms ease;
+  }
+
+  #nd-toc a:hover,
+  #nd-toc a[data-active='true'] {
     color: var(--fg);
   }
 
-  #nd-toc a[data-active='true'] {
-    color: var(--accent);
+  #nd-toc a:hover:not([data-active='true'])::before {
+    opacity: 1;
+  }
+
+  #nd-toc a[data-active='true']::before {
+    background: var(--tick);
+    opacity: 1;
   }
 
   /* On API reference pages the examples fill the right column exactly, its
@@ -830,17 +965,26 @@ button:not(:disabled) {
    field names and paths aren't inline code.
    --------------------------------------------------------------------------- */
 :root {
-  --code-bg: #f2f2f0;
-  --code-inline-bg: color-mix(in srgb, var(--fg) 5%, transparent);
-  --code-inline-border: var(--line);
+  --code-bg: color-mix(in srgb, var(--fg) 4%, var(--color-fd-background));
+  --code-inline-bg: color-mix(in srgb, var(--fg) 7%, transparent);
+  /* Orange 700 with a little ink in it: clearly orange, clear of the body
+     text, and a touch deeper than the API's field names. */
+  --code-inline-fg: color-mix(in srgb, var(--accent) 80%, var(--fg));
 }
 
 .dark {
-  --code-bg: #0d0c09;
+  --code-inline-bg: color-mix(in srgb, var(--fg) 9%, transparent);
+  --code-inline-fg: color-mix(in srgb, var(--accent) 55%, var(--fg));
 }
 
 figure.shiki:not(.not-fumadocs-codeblock *) {
+  border: 0;
   background: var(--code-bg);
+}
+
+/* No line under a code block's title. */
+figure.shiki:not(.not-fumadocs-codeblock *) > .border-b {
+  border-bottom: 0;
 }
 
 figure.shiki:not(.not-fumadocs-codeblock *) > .fd-scroll-container {
@@ -850,10 +994,23 @@ figure.shiki:not(.not-fumadocs-codeblock *) > .fd-scroll-container {
 
 .guide-body :not(pre) > code {
   padding: 0.125em 0.375em;
-  border-color: var(--code-inline-border);
+  border: 0;
+  border-radius: 0;
   background: var(--code-inline-bg);
-  color: var(--fg);
+  color: var(--code-inline-fg);
   font-size: 0.875em;
+}
+
+/* In the table of contents, code is the same chip as in the text, scaled
+   to the items' 12px. */
+#nd-toc code {
+  padding: 0.125em 0.375em;
+  border: 0;
+  border-radius: 0;
+  background: var(--code-inline-bg);
+  color: var(--code-inline-fg);
+  font-size: 0.875em;
+  line-height: inherit;
 }
 
 /* In links and headings, code keeps the surrounding colour. */
@@ -865,4 +1022,187 @@ figure.shiki:not(.not-fumadocs-codeblock *) > .fd-scroll-container {
 html > body[data-scroll-locked] {
   margin-right: 0px !important;
   --removed-body-scroll-bar-size: 0px !important;
+}
+
+/* ---------------------------------------------------------------------------
+   The docs home page (components/docs-home.tsx): the sections as a ruled
+   grid, two across from sm up, then the pages most readers start from as a
+   ruled list. Hairlines, no fills, as in the frame.
+   --------------------------------------------------------------------------- */
+.docs-home h1 {
+  margin-bottom: 0.75rem;
+}
+
+.docs-home-lede {
+  color: var(--muted);
+}
+
+.docs-home h2 {
+  margin-block: 3rem 1rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.docs-home-grid {
+  display: grid;
+  gap: 1px;
+  background: var(--frame-line);
+  border: 1px solid var(--frame-line);
+}
+
+@media (min-width: 640px) {
+  .docs-home-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.docs-home-grid > li {
+  background: var(--color-fd-background);
+}
+
+/* An odd last section spans both columns, so the grid has no empty cell. */
+.docs-home-grid > li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.docs-home-list {
+  border-top: 1px solid var(--frame-line);
+}
+
+.docs-home-list > li {
+  border-bottom: 1px solid var(--frame-line);
+}
+
+.docs-home :is(.docs-home-grid, .docs-home-list) a {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1rem;
+  height: 100%;
+}
+
+.docs-home-list a {
+  padding-inline: 0 !important;
+}
+
+.docs-home-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  color: var(--fg);
+}
+
+.docs-home-title svg {
+  color: var(--muted);
+  transition: transform 150ms ease, color 150ms ease;
+}
+
+.docs-home-blurb {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  font-weight: 300;
+  color: var(--muted);
+}
+
+.docs-home a:hover .docs-home-title {
+  color: var(--accent);
+}
+
+.docs-home a:hover .docs-home-title svg {
+  color: var(--accent);
+  transform: translateX(2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .docs-home-title svg {
+    transition: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   The footer (components/docs-footer.tsx)
+
+   A thin band across the whole frame, as on the website: the copyright on
+   the left, in line with the sidebar's items, and the website's links on
+   the right. From lg up the inner lines stop at its top, each with a tick
+   just above it, and the outer lines run on down its sides to ticks at the
+   foot of the page.
+   --------------------------------------------------------------------------- */
+#docs-footer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding: 1rem;
+  border-top: 1px solid var(--frame-line);
+  background-color: var(--color-fd-background);
+  font-size: 0.8125rem;
+  letter-spacing: 0.01em;
+  color: var(--muted);
+}
+
+#docs-footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+
+#docs-footer a {
+  color: color-mix(in srgb, var(--fg) 60%, transparent);
+  transition: color 160ms ease;
+}
+
+#docs-footer a:hover {
+  color: var(--fg);
+}
+
+@media (width >= 64rem) {
+  #docs-footer {
+    border-inline: 1px solid var(--frame-line);
+  }
+
+  /* Ticks: on the three inner lines, just above the footer, and on the two
+     outer lines at the foot of the page. Same positions as the frame's lines;
+     the footer spans the frame exactly. */
+  #docs-footer::before,
+  #docs-footer::after {
+    content: '';
+    position: absolute;
+    left: -1px;
+    right: -1px;
+    height: 0.625rem;
+    background-repeat: no-repeat;
+    background-size: 1px 100%;
+    pointer-events: none;
+  }
+
+  #docs-footer::before {
+    bottom: 100%;
+    background-image:
+      linear-gradient(var(--tick), var(--tick)),
+      linear-gradient(var(--tick), var(--tick)),
+      linear-gradient(var(--tick), var(--tick));
+    background-position:
+      var(--docs-left) 0,
+      calc(var(--docs-left) + var(--docs-numbers)) 0,
+      calc(100% - var(--docs-right)) 0;
+  }
+
+  #docs-footer::after {
+    bottom: 0;
+    background-image:
+      linear-gradient(var(--tick), var(--tick)),
+      linear-gradient(var(--tick), var(--tick));
+    background-position:
+      0 0,
+      100% 0;
+  }
 }
