@@ -10,7 +10,6 @@ import {
 import { notFound, redirect } from 'next/navigation';
 import { getMDXComponents, Link } from '@/components/mdx';
 import { OpenAPIPage } from '@/components/api-page';
-import { DocsPanel } from '@/components/docs-panel';
 import { PageFooter } from '@/components/page-footer';
 import { findNeighbour } from 'fumadocs-core/page-tree';
 import type { Metadata } from 'next';
@@ -28,7 +27,6 @@ export default async function Page(props: PageProps<'/[[...slug]]'>) {
   // examples take the place of the table of contents.
   if (page.type === 'openapi') {
     return (
-      <DocsPanel>
         <DocsPage
           footer={footer}
           tableOfContent={{ enabled: false }}
@@ -39,7 +37,6 @@ export default async function Page(props: PageProps<'/[[...slug]]'>) {
             <OpenAPIPage {...page.data.getOpenAPIPageProps()} />
           </DocsBody>
         </DocsPage>
-      </DocsPanel>
     );
   }
 
@@ -47,7 +44,6 @@ export default async function Page(props: PageProps<'/[[...slug]]'>) {
   const markdownUrl = getPageMarkdownUrl(page).url;
 
   return (
-    <DocsPanel>
       <DocsPage
         toc={page.data.toc}
         footer={footer}
@@ -71,7 +67,6 @@ export default async function Page(props: PageProps<'/[[...slug]]'>) {
           />
         </DocsBody>
       </DocsPage>
-    </DocsPanel>
   );
 }
 

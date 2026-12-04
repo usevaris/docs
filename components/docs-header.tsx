@@ -1,59 +1,79 @@
-import Link from "next/link";
-import { FullSearchTrigger } from "fumadocs-ui/layouts/shared/slots/search-trigger";
-import { ThemeSwitch } from "fumadocs-ui/layouts/shared/slots/theme-switch";
-import { githubUrl } from "@/lib/shared";
-import { DashboardLink } from "./dashboard-link";
-import { DocsTabs } from "./docs-tabs";
-import { Logo } from "./logo";
-import type { Section } from "./section-switcher";
+'use client';
+
+import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
+import { DocsTabs } from './docs-tabs';
+import { Logo } from './logo';
+import { StripActions } from './strip-actions';
+import type { Section } from './section-switcher';
 
 /**
- * The header across the top of the shell, from md up: the logo on the left;
- * search, a button to the Varis dashboard, GitHub, and the theme switch on
- * the right; and the section tabs below. global.css lays it out. Below md
- * it's hidden, and Fumadocs' own header takes its place.
+ * The strip across the page near the top, from md up: the logo mark, the
+ * section names, and, at the right end, Open app, search, GitHub, and the
+ * theme switch. Its contents stay inside the frame's outer
+ * lines, but not on its inner ones, and it hides the lines behind it.
+ * global.css lays it out.
+ *
+ * It sits a little below the top of the window and stays there as the page
+ * scrolls. Scrolling down fades its surface and the section names into the
+ * background; the mark and the actions stay. Scrolling up, from
+ * anywhere on the page, fades them back.
+ * It never moves: only its opacity changes, so it never slides into the top
+ * of the window. Below md it's hidden, and Fumadocs' own header takes its
+ * place.
  */
 export function DocsHeader({ sections }: { sections: Section[] }) {
+  const hidden = useHiddenOnScrollDown();
+
   return (
-    <header id="docs-header">
-      <div id="docs-header-strip">
-        <Link href="/" aria-label="Varis Docs home">
-          <Logo />
-        </Link>
-        <div className="ms-auto flex items-center gap-4">
-          <FullSearchTrigger
-            hideIfDisabled
-            className="w-52 py-1 text-[0.8125rem]"
-          />
-          <DashboardLink />
-          <a href={githubUrl} aria-label="GitHub" className={iconButton}>
-            <GitHubIcon />
-          </a>
-          {/* Light, dark, or the system setting, which is the default. */}
-          <ThemeSwitch
-            mode="light-dark-system"
-            className="p-1 *:size-5.5 *:p-1"
-          />
+    <>
+      {/* The breathing room above the strip. It stays at the top of the
+          window, so the page scrolls under it rather than up to the edge. */}
+      <div id="docs-top" aria-hidden="true" />
+      <header id="docs-header" data-hidden={hidden}>
+        <div id="docs-header-strip">
+          {/* The mark and the actions at the right end stay put when the strip
+              fades; the section names fade with it. */}
+          <Link href="/" aria-label="Varis Docs home" className="docs-header-logo">
+            <Logo markOnly />
+          </Link>
+          <div className="docs-header-fade">
+            <DocsTabs sections={sections} />
+          </div>
+          <StripActions />
         </div>
-      </div>
-      <DocsTabs sections={sections} />
-    </header>
+      </header>
+    </>
   );
 }
 
-// The icon is the button: no padding, no hover background.
-const iconButton =
-  "inline-flex shrink-0 text-fd-muted-foreground transition-colors hover:text-fd-foreground";
+// How far, in pixels, the page must scroll in one direction before the
+// strip fades out or back. Stops a trackpad's jitter from flickering it.
+const SCROLL_STEP = 8;
 
-function GitHubIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-      className="size-5.5"
-      fill="currentColor"
-    >
-      <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
-    </svg>
-  );
+/** True while the reader is scrolling down, false once they scroll up or reach the top. */
+function useHiddenOnScrollDown() {
+  const [hidden, setHidden] = useState(false);
+  const last = useRef(0);
+
+  useEffect(() => {
+    last.current = window.scrollY;
+    function onScroll() {
+      const y = window.scrollY;
+      if (y <= 0) {
+        setHidden(false);
+      } else if (y - last.current > SCROLL_STEP) {
+        setHidden(true);
+      } else if (last.current - y > SCROLL_STEP) {
+        setHidden(false);
+      } else {
+        return;
+      }
+      last.current = y;
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  return hidden;
 }

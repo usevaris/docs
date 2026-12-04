@@ -9,10 +9,11 @@
    The brand's colours (.brand/03-tokens in the varis repository) on two
    backgrounds: the page surface, which everything sits on from md up, and
    the panel, the page's colour on phones and for popovers and cards.
-   Fumadocs sets dark mode with a .dark class, which follows the system.
+   Fumadocs sets dark mode with a .dark class: light by default, dark
+   through the theme switch.
 
-   Orange is used sparingly, as the old blue was: the Dashboard button and
-   API field names. Everything else, links and the current page included,
+   Orange is used sparingly, as the old blue was: the current section,
+   the current page's mark, and API field names. Everything else, links and the current page included,
    stays graphite, so the page reads quietly. Orange text on a light
    surface is orange 700, never signal orange.
    --------------------------------------------------------------------------- */
@@ -23,6 +24,8 @@
   --muted: #6a6862;
   --line: #e4e3df;
   --line-strong: #cbc9c3;
+  /* The short marks at the ends of the frame's lines, as on the website. */
+  --tick: #a8a59e;
   --brand: #ff5b14;
   --brand-hover: #e2480a;
   --on-brand: #15140f;
@@ -60,6 +63,7 @@
   --muted: #a8a59e;
   --line: #37352f;
   --line-strong: #4f4d48;
+  --tick: #6a6862;
   --brand-hover: #ff7838;
   --accent: #ff7838;
 
@@ -86,15 +90,17 @@
 }
 
 @theme inline {
-  /* Geologica for all text, JetBrains Mono for code only. */
+  /* Geologica for all text, Menlo for code only, as in the main app
+     (app/globals.css in the varis repository). Menlo is a macOS system font
+     that can't be served from the web, so other systems get the nearest
+     monospace they have. */
   --font-sans: var(--font-geologica);
-  --font-mono: var(--font-jetbrains-mono);
+  --font-mono: Menlo, Monaco, "SF Mono", Consolas, "Liberation Mono", monospace;
 
-  /* Geologica runs heavier than its numbers, so the text weights are set
-     lighter than in the main app: body text at 250 reads as regular, well
-     below the headings. */
-  --font-weight-normal: 250;
-  --font-weight-medium: 350;
+  /* The website's weights (app/globals.css in the varis repository):
+     Geologica runs heavy, so body text sits at the brand's 300. */
+  --font-weight-normal: 300;
+  --font-weight-medium: 400;
   --font-weight-semibold: 500;
   --font-weight-bold: 600;
 
@@ -113,19 +119,76 @@
 /* All text at sharpness 100, so every stroke ends in a clean cut. Unlayered,
    so it beats the typography plugin's heavier headings and bold. */
 body {
-  font-weight: 250;
+  font-weight: 300;
   font-variation-settings: "SHRP" 100;
 }
 
-h1,
-h2,
-h3,
-h4 {
-  font-weight: 500;
+/* ---------------------------------------------------------------------------
+   Type
+
+   The website's type (app/(marketing)/site.css in the varis repository):
+   the page title at 32px, section headings at 24px, body text at 15px, and
+   small text at 12px. Both heading sizes sit at 350, a step under medium;
+   body text at 300. Tracking tightens as size grows, and small text opens
+   slightly. Leading runs the other way: tight on headings, open on body.
+   Guide pages only, apart from the title: the API reference sets its own
+   (components/api-operation.tsx).
+   --------------------------------------------------------------------------- */
+#nd-page h1 {
+  font-size: 2rem;
+  line-height: 1.12;
+  font-weight: 350;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
-.prose :is(strong, b, dt, thead th) {
+.guide-body h2 {
+  font-size: 1.5rem;
+  line-height: 1.25;
+  font-weight: 350;
+  letter-spacing: -0.014em;
+  text-wrap: balance;
+}
+
+.guide-body h3 {
+  font-size: 1rem;
+  line-height: 1.4;
   font-weight: 400;
+  letter-spacing: -0.005em;
+}
+
+.guide-body h4 {
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  font-weight: 400;
+}
+
+.guide-body {
+  font-size: 0.9375rem;
+  line-height: 1.62;
+  letter-spacing: 0;
+  color: color-mix(in srgb, var(--fg) 82%, transparent);
+  text-wrap: pretty;
+}
+
+.guide-body :is(p, ul, ol, table, blockquote) {
+  margin-block: 1.1em;
+}
+
+/* The description under the title. */
+#nd-page h1 + p {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.guide-body :is(strong, b, dt, thead th) {
+  font-weight: 450;
+}
+
+/* Small text: captions, labels, the table of contents' heading. */
+:is(.text-xs, .text-\[12px\]) {
+  font-size: 0.75rem;
+  letter-spacing: 0.01em;
 }
 
 /* Below md the sidebar is a drawer, so the page is one layer: the panel. */
@@ -139,16 +202,17 @@ h4 {
 /* ---------------------------------------------------------------------------
    Sidebar text
 
-   Inactive items in the brand's muted text, a step darker inside the
-   sidebar so they don't read faint. The current page is in full graphite
-   and a heavier weight.
+   As in the website's navigation: other pages in graphite at 65%, the
+   current page in full graphite at the same weight. Hovering a row darkens
+   its name, with no fill.
    --------------------------------------------------------------------------- */
 #nd-sidebar {
-  --color-fd-muted-foreground: color-mix(in srgb, var(--fg) 85%, var(--surface));
+  --color-fd-muted-foreground: color-mix(in srgb, var(--fg) 65%, transparent);
 }
 
-#nd-sidebar [data-active='true'] {
-  font-weight: 500;
+#nd-sidebar :is(a, button):hover {
+  background-color: transparent;
+  color: var(--fg);
 }
 
 /* Section headings (meta.json separators, drawn as a p) sit at the items'
@@ -156,148 +220,266 @@ h4 {
    Fumadocs pads them with an inline style, hence !important. */
 #nd-sidebar p {
   padding-inline-start: 0 !important;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--muted);
 }
 
-/* The Dashboard button renders in Fumadocs' phone header and in the
-   sidebar's title row. The phone header keeps it; from md up the sidebar's
-   title row is hidden, and #docs-header has its own. */
-#nd-sidebar .docs-dashboard-link {
-  display: none;
-}
-
-/* In the phone header, the button follows search, as in #docs-header: the
-   title pushes the rest right, and the button's slot moves after the
-   search icon, before the menu. */
-#nd-subnav > :first-child {
-  margin-inline-end: auto;
-}
-
-#nd-subnav > :has(> .docs-dashboard-link) {
-  flex: none;
-  order: 1;
-}
-
-#nd-subnav > :last-child {
-  order: 2;
-}
-
 /* ---------------------------------------------------------------------------
-   Layout
+   The ruled frame
 
-   From md up the page never scrolls. #docs-header
-   (components/docs-header.tsx) runs across the top of the surface: the logo
-   and the controls, with the section tabs below them. Under it,
-   #nd-docs-layout is the content container, filling the rest of the
-   screen, with no border or background of its own. It holds the sidebar and #docs-panel side
-   by side, with space between them and no rule. The sidebar and
-   #docs-scroll are the only scroll containers. #docs-scroll is a grid
-   reusing Fumadocs' area names, so the article and table of contents land
-   where they would in the stock layout, and Fumadocs' sticky offsets are
-   redefined against it.
+   As on the website (app/(marketing)/site.css in the varis repository):
+   the page sits in a frame 82rem wide at most, with a margin around it.
+   Hairlines run the full height of the page at the frame's two edges and
+   either side of the article: after the sidebar's column, and before the
+   right column (the table of contents, or the API examples, which are
+   wider). The page scrolls as a whole; the sidebar and the right column
+   stay put, as in Fumadocs' own layout.
 
-   Below md the header is hidden, and the panel and scroller are
-   `display: contents`, so their children fall back into the stock layout.
+   Near the top, the strip (components/docs-header.tsx) cuts across the
+   frame and its margins. It works to its own rule: it hides the lines
+   behind it, and its contents keep their own axis, whatever the columns
+   below. Above it, #docs-top keeps a band of breathing room at the top of
+   the window, with the lines running on through it.
+
+     #docs-frame           the frame; ::before draws its lines
+     #docs-top             the band above the strip, sticky at the top
+     #docs-header          the strip, sticky under the band
+     #nd-docs-layout       Fumadocs' grid: sidebar, article, right column
+
+   From md up the strip and the sidebar show; the right column from xl up.
+   The lines show from lg up, as on the website. Below md it's Fumadocs'
+   phone layout.
    --------------------------------------------------------------------------- */
-#docs-panel,
-#docs-scroll {
-  display: contents;
+:root {
+  --frame-max: 82rem;
+  --frame-margin: 0px;
+  /* The breathing room above the strip, and the strip's height. */
+  --docs-top-space: 1.75rem;
+  --docs-strip: 3rem;
+  /* The columns either side of the article. --docs-right is 0 until the
+     right column shows. */
+  --docs-left: 13rem;
+  --docs-right: 0px;
+  /* A narrow, empty margin between the sidebar and the article, as the
+     website keeps for its section numbers. From lg up. */
+  --docs-numbers: 0px;
+  /* The lines' colour, a step under the frame's tick marks. */
+  --rule: var(--line);
 }
 
+#docs-top,
 #docs-header {
   display: none;
 }
 
+/* The strip reaches past the frame to the window's edges, so nothing may
+   scroll sideways. */
+body {
+  overflow-x: clip;
+}
+
+/* Hairlines at the frame's edges, either side of the empty margin, and
+   before the right column, painted as five 1px backgrounds on a box
+   spanning the frame. Used by the frame itself, by the band above the
+   strip, which is opaque, and, in the tick colour, by the tick marks. */
+#docs-frame::before,
+#docs-frame::after,
+#docs-top,
+#docs-top::before {
+  background-image:
+    linear-gradient(var(--rule), var(--rule)),
+    linear-gradient(var(--rule), var(--rule)),
+    linear-gradient(var(--rule), var(--rule)),
+    linear-gradient(var(--rule), var(--rule)),
+    linear-gradient(var(--rule), var(--rule));
+  background-size: 1px 100%;
+  background-repeat: no-repeat;
+  background-position:
+    0 0,
+    var(--docs-left) 0,
+    calc(var(--docs-left) + var(--docs-numbers)) 0,
+    calc(100% - var(--docs-right)) 0,
+    100% 0;
+}
+
 @media (width >= 48rem) {
   :root {
-    --docs-header-strip: 2.5rem;
-    --docs-tabs: 1.75rem;
-    /* The header's fade, laid over the top of the page. */
-    --docs-fade: 3.5rem;
-    --docs-gutter: 0.75rem;
-    /* The content container fills the screen below the header, less the
-       gutter under it. */
-    --docs-container-height: calc(
-      100dvh - var(--docs-header-strip) - var(--docs-tabs) - var(--docs-gutter)
-    );
+    --frame-margin: 1rem;
   }
 
-  /* The shell is the screen: it never scrolls or bounces. */
-  html,
-  body {
-    height: 100dvh;
-    overflow: hidden;
-    overscroll-behavior: none;
-  }
-
-  /* The logo and the first tab line up with the sidebar's items. */
-  #docs-header {
+  /* width: 100% matters: the body is a flex column, and with auto margins
+     the frame would otherwise shrink to its content, short of 82rem. */
+  #docs-frame {
     position: relative;
+    width: 100%;
+    max-width: var(--frame-max);
+    margin-inline: auto;
+    padding-inline: var(--frame-margin);
+  }
+
+  /* The lines, behind everything. Below lg there are none. */
+  #docs-frame::before {
+    content: none;
+    position: absolute;
+    inset: 0 var(--frame-margin);
+    pointer-events: none;
+  }
+
+  #docs-top {
+    position: sticky;
+    top: 0;
     z-index: 40;
     display: block;
-    flex: none;
-    padding-inline: calc(var(--docs-gutter) + 1rem);
+    height: var(--docs-top-space);
+    background-color: var(--surface);
+    background-image: none;
   }
 
-  /* The header ends in a fade: its surface carries on over the top of the
-     page on an eased curve, so the page and the sidebar scroll in behind the
-     header rather than stopping at a hard edge. It overlaps the page's own
-     top space, so it takes none of its own. */
+  /* The strip, sticky under the band, so it always sits var(--docs-top-space)
+     below the top of the window. Scrolling down fades its surface, rules,
+     and section names (data-hidden), on opacity alone, so it never moves;
+     the mark stays. */
+  #docs-header {
+    position: sticky;
+    top: var(--docs-top-space);
+    z-index: 40;
+    display: block;
+  }
+
+  /* The strip's surface and its rules, fixed across the whole window (left
+     and right 0 keep clear of a scrollbar), where the strip always sits. A
+     second layer above them draws a short tick at each end of each rule,
+     where it meets the window's edge; above, because a border paints over
+     its own background. The strip itself, and so everything in it, stays
+     between the frame's outer lines. */
+  #docs-header::before,
   #docs-header::after {
     content: '';
-    position: absolute;
-    inset: 100% 0 auto;
-    height: var(--docs-fade);
+    position: fixed;
+    top: var(--docs-top-space);
+    left: 0;
+    right: 0;
+    height: var(--docs-strip);
     pointer-events: none;
-    /* An ease-out curve: mostly solid near the header, then a long, light
-       tail, so the edge is felt rather than seen. */
-    background: linear-gradient(
-      to bottom,
-      var(--surface),
-      color-mix(in srgb, var(--surface) 88%, transparent) 15%,
-      color-mix(in srgb, var(--surface) 68%, transparent) 30%,
-      color-mix(in srgb, var(--surface) 46%, transparent) 45%,
-      color-mix(in srgb, var(--surface) 27%, transparent) 60%,
-      color-mix(in srgb, var(--surface) 12%, transparent) 75%,
-      color-mix(in srgb, var(--surface) 3%, transparent) 90%,
-      transparent
-    );
   }
 
+  #docs-header::before {
+    border-block: 1px solid var(--rule);
+    background-color: var(--surface);
+  }
+
+  #docs-header::after {
+    z-index: 1;
+    background-image:
+      linear-gradient(var(--tick), var(--tick)),
+      linear-gradient(var(--tick), var(--tick)),
+      linear-gradient(var(--tick), var(--tick)),
+      linear-gradient(var(--tick), var(--tick));
+    background-size: 0.625rem 1px;
+    background-repeat: no-repeat;
+    background-position:
+      0 0,
+      100% 0,
+      0 100%,
+      100% 100%;
+  }
+
+  #docs-header::before,
+  #docs-header::after,
+  .docs-header-fade {
+    transition:
+      opacity 220ms ease,
+      visibility 0s linear 0s;
+  }
+
+  #docs-header[data-hidden='true']::before,
+  #docs-header[data-hidden='true']::after,
+  #docs-header[data-hidden='true'] .docs-header-fade {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 220ms ease,
+      visibility 0s linear 220ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #docs-header::before,
+    #docs-header::after,
+    .docs-header-fade,
+    #docs-header[data-hidden='true']::before,
+    #docs-header[data-hidden='true']::after,
+    #docs-header[data-hidden='true'] .docs-header-fade {
+      transition: none;
+    }
+  }
+
+  /* The strip spans the frame between its outer lines, and its contents
+     sit 1rem in from each, but not on the inner lines: the mark at the
+     left, in the sidebar's column, then the section names. */
   #docs-header-strip {
+    position: relative;
+    z-index: 2;
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    height: var(--docs-header-strip);
+    height: var(--docs-strip);
+    padding-inline: 1rem;
   }
 
-  /* Each tab is its section's icon and name. The current one is marked
-     by weight and colour alone: graphite text a step heavier, and its icon
-     in the orange used for text. */
+  .docs-header-logo {
+    display: flex;
+    flex: none;
+    align-items: center;
+  }
+
+  /* Open app, then search, GitHub, and the theme switch, at the strip's
+     right end. They stay when the strip fades. */
+  .docs-strip-actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.5rem;
+    margin-inline-start: 2rem;
+  }
+
+  /* Icons only: they darken on hover, with no fill. */
+  .docs-strip-actions button:hover {
+    background-color: transparent;
+    color: var(--fg);
+  }
+
+  .docs-header-fade {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    align-self: stretch;
+    min-width: 0;
+    margin-inline-start: 3rem;
+  }
+
+  /* The section names, with room between them, centred in the strip like
+     the mark. The current one is in orange, the brand's text orange. */
   #docs-tabs {
     display: flex;
     align-items: center;
-    gap: 1.25rem;
-    height: var(--docs-tabs);
+    align-self: stretch;
+    gap: 2.5rem;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
   }
 
+  /* Line height 1: Geologica's capitals then sit on the line box's middle
+     (ascender 1950, descender 550, cap height 1400, in 2000 units), so
+     centring the box centres the letters. */
   .docs-tab {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
-    font-size: 0.875rem;
-    color: var(--muted);
-    transition: color 80ms;
-  }
-
-  .docs-tab svg {
-    width: 0.9375rem;
-    height: 0.9375rem;
+    display: block;
     flex: none;
+    font-size: 0.875rem;
+    line-height: 1;
+    color: var(--muted);
     transition: color 80ms;
   }
 
@@ -307,105 +489,280 @@ h4 {
 
   .docs-tab[data-active='true'] {
     font-weight: 500;
-    color: var(--fg);
-  }
-
-  .docs-tab[data-active='true'] svg {
     color: var(--accent);
   }
 
-  /* Two columns: the sidebar and the page. Fumadocs sets its own template
-     inline, with gutters and a capped width, hence !important. */
+  /* Fumadocs' grid as three columns: the sidebar, the article, and the
+     right column. Its own template, set inline, centres a capped width
+     between flexible gutters; the frame does that here, hence !important.
+     The sidebar and the right column stick below the band and the strip,
+     through Fumadocs' banner offset. */
   #nd-docs-layout {
-    --fd-docs-height: var(--docs-container-height);
+    --fd-banner-height: calc(var(--docs-top-space) + var(--docs-strip));
+    --fd-sidebar-width: var(--docs-left) !important;
 
     grid-template:
-      "sidebar panel" 1fr / var(--fd-sidebar-col) minmax(0, 1fr) !important;
-    height: var(--docs-container-height);
-    min-height: 0;
-    margin: 0 var(--docs-gutter) var(--docs-gutter);
-    overflow: hidden;
+      "sidebar header toc"
+      "sidebar toc-popover toc"
+      "sidebar main toc" 1fr
+      / var(--fd-sidebar-col) minmax(0, 1fr) var(--fd-toc-width) !important;
   }
 
-
-  /* The sidebar sits on the surface, with no rule beside it. Its
-     content stops short of its right edge, leaving space before the page. */
-  #nd-sidebar:not([data-collapsed="true"]) {
-    align-items: flex-start;
-    padding-top: 2rem;
+  /* The sidebar sits on the page, with the frame's lines for borders. */
+  /* Page names at 14px, as the website's navigation. */
+  #nd-sidebar {
     background-color: transparent;
     border-color: transparent;
+    font-size: 0.875rem;
   }
 
-  #nd-sidebar:not([data-collapsed="true"]) > * {
-    width: calc(var(--fd-sidebar-width) - 0.75rem);
+  #nd-sidebar > * {
+    width: 100% !important;
   }
 
-  /* Page names a pixel under Fumadocs' 14px. */
-  #nd-sidebar {
-    font-size: 0.8125rem;
-  }
-
-  /* The header has the logo, search, the section tabs, GitHub, and the
-     theme switch, so the sidebar's title block and footer go. The sidebar
-     doesn't collapse: no peek on hover, and no floating button. */
+  /* The strip has the logo, the section names, search, GitHub, the theme
+     switch, and Open app, so the sidebar's top block and footer go: the
+     sidebar is the pages alone. Both stay in the phone drawer. */
   #nd-sidebar > div:first-child,
-  #nd-sidebar > div:last-child:not(:first-child),
-  #nd-docs-layout[data-sidebar-collapsed="true"] [data-sidebar-placeholder],
-  [data-sidebar-panel] {
+  #nd-sidebar > div:last-child:not(:first-child) {
     display: none;
   }
 
-  #docs-panel {
-    --fd-docs-height: var(--docs-container-height);
-    --fd-docs-row-1: 0px;
-    --fd-docs-row-2: 0px;
-    --fd-docs-row-3: var(--fd-toc-popover-height);
-
-    position: relative;
-    display: block;
-    grid-area: panel;
-    height: 100%;
-    overflow: hidden;
+  /* Rows run the sidebar's full width, so the whole row is the target.
+     Names and section headings start on one line, 16px in from the frame's
+     line. Fumadocs indents both with an inline style, hence !important. */
+  #nd-sidebar .overscroll-contain {
+    padding-inline: 0;
+    padding-top: 1.5rem;
   }
 
-  /* Inset a little from the container's edge, so the scrollbar doesn't run
-     against the screen's. */
-  #docs-scroll {
-    /* The table of contents fills this height: the container's, less the
-       scroller's bottom inset. */
-    --fd-docs-height: calc(var(--docs-container-height) - 0.25rem);
+  #nd-sidebar .overscroll-contain :is(a, button) {
+    padding-inline: 1rem 0.75rem !important;
+  }
 
-    display: grid;
-    grid-template:
-      "toc-popover toc-popover" auto
-      "main toc" 1fr
-      / minmax(0, 1fr) var(--fd-toc-width);
+  #nd-sidebar .overscroll-contain p {
+    padding-inline-start: 1rem !important;
+  }
+
+  /* The current page: no fill, but a thick orange mark on the frame's left
+     line, as on the website. Hovering another row previews it in grey. */
+  #nd-sidebar .overscroll-contain a[data-active='true'] {
+    background-color: transparent;
+  }
+
+  #nd-sidebar .overscroll-contain a::before {
+    content: '';
     position: absolute;
-    inset: 0 0.25rem 0.25rem 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scroll-padding-top: var(--docs-fade);
-    scrollbar-width: thin;
-    scrollbar-color: color-mix(in srgb, var(--fg) 14%, transparent) transparent;
+    inset: 0 auto 0 0;
+    width: 3px;
+    background: var(--line-strong);
+    opacity: 0;
+    transition: opacity 160ms ease;
   }
 
-  /* At rest, the page's first line sits in the fade's faint tail; it
-     dims only as it scrolls up. */
-  #docs-scroll [data-layout-content],
-  #docs-scroll #nd-toc {
-    padding-top: 2.5rem;
+  #nd-sidebar .overscroll-contain a:hover:not([data-active='true'])::before {
+    opacity: 1;
   }
+
+  #nd-sidebar .overscroll-contain a[data-active='true']::before {
+    background: var(--brand);
+    opacity: 1;
+  }
+}
+
+@media (width >= 64rem) {
+  :root {
+    --frame-margin: 1.5rem;
+    --docs-numbers: 3.5rem;
+  }
+
+  #docs-frame::before {
+    content: '';
+  }
+
+  #docs-top {
+    background-image:
+      linear-gradient(var(--rule), var(--rule)),
+      linear-gradient(var(--rule), var(--rule)),
+      linear-gradient(var(--rule), var(--rule)),
+      linear-gradient(var(--rule), var(--rule)),
+      linear-gradient(var(--rule), var(--rule));
+  }
+
+  /* Tick marks, as on the website: a short, darker mark on every line
+     where it meets the edge of the window or the page, at the top (in the
+     band, so always at the window's top) and at the foot of the page. The
+     strip's rules have their own, at the window's edges. */
+  #docs-frame::after,
+  #docs-top::before {
+    --rule: var(--tick);
+
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 0.625rem;
+    pointer-events: none;
+  }
+
+  #docs-frame::after {
+    bottom: 0;
+    left: var(--frame-margin);
+    right: var(--frame-margin);
+  }
+
+  #docs-top::before {
+    top: 0;
+  }
+
+  /* The empty margin between the sidebar and the article. The article
+     centres in what's left, clear of the right column. */
+  [data-layout-main] {
+    padding-inline-start: var(--docs-numbers);
+  }
+}
+
+@media (width >= 80rem) {
+  :root {
+    --frame-margin: 2.5rem;
+    --docs-right: 15rem;
+  }
+
+  /* API reference pages have no table of contents; their examples fill a
+     wider right column instead (components/api-page.tsx). */
+  #docs-frame:has([data-layout-content][data-full='true']) {
+    --docs-right: 24rem;
+  }
+
+  #nd-docs-layout {
+    --fd-toc-width: var(--docs-right) !important;
+  }
+
+  #docs-frame:has([data-layout-content][data-full='true']) #nd-docs-layout {
+    --fd-toc-width: 0px !important;
+  }
+
+  /* The table of contents, set like the website's sources in its right
+     margin: small, quiet, compact, 1rem in from the line, with no track.
+     The headings in view take the link colour, as the website marks the
+     source a citation leads to. */
+  #nd-toc {
+    padding-inline: 1rem;
+  }
+
+  /* No "On this page" heading, just its icon. The words stay for screen
+     readers: font-size 0 hides them from view only. */
+  #nd-toc #toc-title {
+    font-size: 0;
+    color: var(--muted);
+  }
+
+  #nd-toc #toc-title svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  #nd-toc div:has(> a) > :not(a),
+  #nd-toc a > svg {
+    display: none;
+  }
+
+  #nd-toc a {
+    padding-block: 0.3125rem;
+    padding-inline-start: 0 !important;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    letter-spacing: 0.01em;
+    color: var(--muted);
+  }
+
+  /* Sub-headings indent under their heading. Fumadocs sets each item's
+     indent inline by depth: 32px for an h3, 44px below that. */
+  #nd-toc a[style*='32px'] {
+    padding-inline-start: 0.75rem !important;
+  }
+
+  #nd-toc a[style*='44px'] {
+    padding-inline-start: 1.5rem !important;
+  }
+
+  #nd-toc a:hover {
+    color: var(--fg);
+  }
+
+  #nd-toc a[data-active='true'] {
+    color: var(--accent);
+  }
+
+  /* On API reference pages the examples fill the right column exactly, its
+     left edge on the line. */
+  #docs-frame [data-layout-content][data-full='true'] {
+    max-width: none;
+    padding-inline-end: 0;
+  }
+
+  /* Side by side whatever the container's width, which the operation
+     layout's own container query can't promise here: the text up to 560px,
+     and the examples filling the right column, sticky. */
+  .api-layout {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0;
+  }
+
+  .api-layout > :first-child {
+    flex: 1 1 auto;
+    padding-inline-end: 2.5rem;
+  }
+
+  .api-examples {
+    position: sticky;
+    top: calc(var(--fd-docs-row-1) + 2rem);
+    flex: none;
+    width: var(--docs-right);
+    max-width: none !important;
+    padding-inline: 1rem;
+  }
+}
+
+/* Buttons show the pointer, as links do: search, the theme switch, and
+   the rest. Tailwind's reset gives them the default arrow. */
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+/* Open app: an arrow and the words, quiet text with no border. */
+.docs-open-app {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.8125rem;
+  color: var(--color-fd-muted-foreground);
+  transition: color 80ms;
+}
+
+.docs-open-app:hover {
+  color: var(--color-fd-foreground);
+}
+
+.docs-icon-button {
+  display: inline-flex;
+  flex: none;
+  color: var(--color-fd-muted-foreground);
+  transition: color 80ms;
+}
+
+.docs-icon-button:hover {
+  color: var(--color-fd-foreground);
 }
 
 /* ---------------------------------------------------------------------------
    Content widths
 
    Lines of text stop at 560px, short enough to read without trailing the
-   eye. The page's content tops out at 72rem (6xl), centred in the panel.
-   On guide pages the table of contents sits beside the text. Reference
-   pages are `full`: their operation layout (components/api-page.tsx) sets
-   its own columns, with the API examples at the far right.
+   eye, centred in the article's column. Reference pages are `full`: their
+   operation layout (components/api-page.tsx) sets its own columns.
    --------------------------------------------------------------------------- */
 [data-layout-content] {
   max-width: calc(560px + 2rem);
@@ -416,33 +773,10 @@ h4 {
 }
 
 @media (width >= 48rem) {
-  /* Text to the left; on phones the column is centred instead. */
-  [data-layout-main] {
-    justify-items: start;
-  }
-
-  #docs-scroll {
-    padding-inline: max(0px, calc((100% - 72rem) / 2));
-  }
-
-  #docs-scroll [data-layout-content] {
-    padding-inline: 2rem;
-    max-width: calc(560px + 4rem);
-  }
-
-  #docs-scroll [data-layout-content][data-full='true'] {
-    max-width: none;
-  }
-}
-
-/* Once the table of contents shows, it sits beside the text column rather
-   than at the far right, and the pair is centred. Reference pages, which
-   are full width, keep the wide grid. */
-@media (width >= 80rem) {
-  #docs-scroll:not(:has([data-layout-content][data-full='true'])) {
-    grid-template-columns: minmax(0, calc(560px + 4rem)) var(--fd-toc-width);
-    column-gap: 4rem;
-    justify-content: center;
+  [data-layout-content] {
+    padding-inline: 3rem;
+    padding-block: 3.5rem 6rem;
+    max-width: calc(560px + 6rem);
   }
 }
 
