@@ -83,12 +83,12 @@
   /* Dark borders sit higher than light ones so cards and tables hold their
      edges, but the frame's lines step back as far from the surface as
      they do in light mode, and the ticks with them. */
-  --frame-line: #171612;
+  --frame-line: #201f1b;
   --emphasis-bg: color-mix(in srgb, var(--brand) 16%, transparent);
   --marker-hover: #4f4d48;
   --toc-hover: #26241f;
   --field-name: #7eaaff;
-  --tick: #34322d;
+  --tick: #3d3b35;
   --brand-hover: #ff7838;
   --accent: #ff7838;
 
