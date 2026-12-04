@@ -27,6 +27,7 @@ Setting an agent's spend limits at $0 restricts the agent to only free services.
 - **A day runs from midnight to midnight UTC.** For example, in Lagos (UTC+1), an agent's daily limit resets at 00:00:00 UTC.
 - **Calls in progress count toward the daily limit.** Varis counts a call when it places the hold, not when the call finishes. This stops an agent from going over its limit by sending many calls at once.
 - **Failed calls don't count.** If a service fails or times out, Varis releases the hold, and the amount goes back into the agent's daily allowance.
+- **Skills count too.** A skill install or a paid update counts toward the per-request and daily limits. Category limits apply only to services.
 
 ## Set limits
 
