@@ -29,7 +29,6 @@ const config = {
       ['/use/connect-an-assistant', '/basics/connect-an-assistant'],
       ['/use/agent-keys', '/basics/headless-agents'],
       ['/use/invoke', '/services/call'],
-      ['/use/transactions', '/basics/transactions'],
       ['/use', '/basics/topup'],
       ['/publish/create', '/services/publish'],
       ['/publish/update', '/services/update'],
