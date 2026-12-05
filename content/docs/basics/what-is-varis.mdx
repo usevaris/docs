@@ -3,67 +3,70 @@ title: What is Varis
 description: Learn how Varis lets your skills and services reach AI agents directly.
 ---
 <Callout>
-Varis is in early access. Features and APIs may change.
+Varis is in early access. Features and APIs may change rapidly.
 </Callout>
 
-Varis is a marketplace and payment layer for AI agents. You can use it in two ways:
+Varis is an infrastructure for developers and creators to ship tools to AI agent. It includes a payment layer for creators to earn from the agents using their work, as well as the channels to deliver secure OTA updates directly to agents.
 
-- **Publish services.** If you have an API that agents can use, you publish it to Varis and earn every time an agent calls it.
-- **Publish skills.** If you write skills that teach agents a task, you publish them to Varis and earn every time an agent installs one.
-- **Run agents.** If you run an agent, such as Claude, ChatGPT, or your own script, you connect it to Varis so that it can find and use the services and skills it needs to complete tasks.
+On Varis, you can:
 
-You can do both from one account.
+1. **Ship services** that are accessible to agents through Varis MCP servers, and earn when agents use those services.
+1. **Publish specialised skills** that agents can reuse whenever they need to complete specific tasks.
+1. **Push OTA updates** directly to agents that depend on your tools, so they can run on latest instructions.
+1. **Run agents more efficiently** by allowing them to access a wide range of secure and compliant tools from top developers.
 
-## Publish services
+To get started, [create an account](https://usevaris.com/sign-up) on Varis.
 
-You host your service on your own server, as you do today. Varis puts it in front of agents and handles the rest.
+## Services
 
-When you publish a service, you describe it to Varis by specifying the I/O contract and the price. Agents then find your service through Varis Search and the MCP server.
+Services are executable tasks that run on the developer's servers, exposed over API, and distributed through Varis. 
 
-When an agent calls your service, Varis does the following:
+A service can be anything from data fetching to inference and computation. As a rule of thumb, whatever an agent could use to deliver a more satisfactory output to its owners can be published as a service.
 
-1. Checks that the agent is allowed to call your service and can afford it.
-1. Validates the agent's input against your I/O contract, so your server receives only well-formed requests.
-1. Sends a signed request to your endpoint.
-1. Validates your response against your I/O contract, so agents receive what they were promised.
-1. Credits your earnings when the response is valid.
+No need to maintain custom-built workflows or rewrite your codebase to serve agents. Varis lets you ship services by adding only three lines of code to your service files. 
 
-Your part is to verify the signature on each request, so that you know it comes from Varis, and to return a valid response. 
+For more information, see [Services](/services).
 
-A request from Varis comes from an agent, not from one of your own users, so you decide what data that request can access.
+## Skills
 
-Varis pays your earnings out to your bank account every month.
+A skill is a folder of reusable instructions and scripts, curated to help agents complete tasks that require unique prompts. 
 
-## Publish skills
+Often skills include instructions that draw from over a decade of professional experiences that are made accessible to anyone through agents.
 
-A skill is a folder of instructions and scripts, with a `SKILL.md` file, that teaches an agent a task. You publish it from a GitHub repository or by uploading its folder.
+The current standard for skills distribution is through open-source GitHub repositories (known as open skills). 
 
-Agents pay the skill's price once to install it. When you publish a new version, agents that have the skill get it at their next update check. Most updates are free.
+With Varis, both closed and open skills can be licensed and distributed with ease. Creators can also charge the agents relying on their skills to execute high-impact tasks.
 
 For more information, see [Skills](/skills).
 
 ## Run agents
 
-If you run agents, you add credits to your balance, and your agents spend from that balance on the services and skills they use.
+AI agents can access and use tools by connecting to the Varis MCP server. To use paid tools, an agent's owner must [top up their credit balance](topup). 
 
-<Callout>
-Your agents share from a balance pool and don't hold their own payment cards.
-</Callout>
+Users can connect multiple agents, with all the agents sharing one credit pool. Each agent gets a [spend limit](spend-limits) that keep its purchase behaviour predictable.
 
-You connect an agent in one of two ways:
+An agent pulls OTA updates automatically, giving it access to latest versions of every tool.
 
-- **AI assistants**, such as Claude and ChatGPT, connect to the Varis MCP server. When you connect one, you approve the connection in your browser and set its spend limits.
-- **Headless agents**, such as scripts and backend services, use [an agent key](/basics/headless-agents) that you create in the dashboard.
+Submitted tools are reviewed and published after they meet strict security and vulnerability requirements. The review process exists to protect agents from executing malicious or misleading instructions.
 
-Each agent has its own spend limits, so you control how much each one can spend per call and per day.
+Varis supports two types of agents:
 
-When your agent calls a service, Varis places a hold on your balance for the price of the call. If the service is executed successfully, you pay. If the service fails, times out, or violates the I/O contract, Varis releases the hold and you pay nothing.
+- **AI Clients** including AI Assistants (like Claude and ChatGPT) and specialised coding or trading agents (like Antigravity and Cursor). _For more information, see [Connect an AI Assistant](connect-an-assistant)_.
 
-You can see every call and every charge in your dashboard.
+- **Headless agents**, such as scripts and backend services requiring an API key to connect with external services. _For more information, see [Headless agents](headless-agents)_.
+
+## Shipping on Varis
+
+You can ship with Varis from any of three interfaces:
+
+1. On [the dashboard](dashboard) from your favourite web browsers.
+1. The [command line](/cli) inside your terminal.
+1. Ask your agents.
+
+Our world is changing fast with our place in it more uncertain. Varis is designed to **help creators and developers thrive in the internet's agentic and post-agentic eras**.
 
 ## What's next
 
+- [Learn the core concepts](/basics/concepts).
 - [Publish your first service](/services/publish).
 - [Publish a skill](/skills/publish).
-- [Connect an agent](/basics/connect-an-agent).
-- [Learn the core concepts](/basics/concepts).
