@@ -5,9 +5,9 @@
   "pages": [
     "index",
     "publish",
+    "manage",
     "install-with-agents",
     "install-with-cli",
-    "pricing",
-    "manage"
+    "pricing"
   ]
 }
