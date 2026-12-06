@@ -87,11 +87,29 @@ export function Link({ href, children, ...props }: ComponentProps<typeof BaseLin
   );
 }
 
+// A list of category slugs, drawn like the allowed values of an enum on an
+// API reference page: small bordered code chips that wrap.
+function CategoryList({ items }: { items: string[] }) {
+  return (
+    <div className="not-prose my-4 flex flex-wrap gap-1.5 text-xs">
+      {items.map((item) => (
+        <code
+          key={item}
+          className="rounded-md border bg-fd-secondary px-1.5 py-0.5 text-xs text-fd-secondary-foreground"
+        >
+          {item}
+        </code>
+      ))}
+    </div>
+  );
+}
+
 export function getMDXComponents(components?: MDXComponents) {
   return {
     ...defaultMdxComponents,
     a: Link,
     Callout,
+    CategoryList,
     CodeBlockTabs,
     CodeBlockTabsTrigger,
     Tabs,
