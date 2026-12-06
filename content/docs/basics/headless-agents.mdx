@@ -3,28 +3,22 @@ title: Headless agents
 description: Create an agent key for a script, backend service, or your own agent, and use it to call services through the Varis API or MCP server.
 ---
 
-A headless agent is anything that calls Varis without a person signing in: a script, a backend service, a scheduled job, or an agent you build yourself. 
+A headless agent is anything that calls Varis without a person signing in. This could be a script, a backend service, a scheduled job, or a custom agent you build yourself. 
 
-A headless agent authenticates with an **agent key**, which you create in the dashboard.
+A headless agent authenticates with an *agent key*, which you create in the dashboard. 
 
-If you use an AI assistant such as Claude or ChatGPT, connect it with OAuth instead. For more information, see [Connect an AI assistant](/basics/connect-an-assistant).
+If you use an AI assistant such as Claude or ChatGPT, connect it with OAuth instead. _For more information, see [Connect an AI assistant](connect-an-assistant)_. 
 
 ## Create an agent
 
-1. In the [dashboard](https://usevaris.com/a/agents), go to **Agents**.
-1. Click **Create agent**.
-1. Enter a **Name** that tells you what the agent is, such as `Pricing bot`.
-1. Under **Limits**, set **Per request** and **Per day**. For more information, see [Spend limits](/basics/spend-limits).
-1. Click **Create agent**.
-1. Copy the agent key, and store it somewhere safe, such as your secret manager.
+1. In the [dashboard](https://usevaris.com/a/agents), go to *Agents*.
+1. Click *Create agent*.
+1. Enter a *Name* that tells you what the agent is, such as `Pricing bot`.
+1. Under *Limits*, set *Per request* and *Per day*. For more information, see [Spend limits](spend-limits).
+1. Click *Create agent*.
+1. Copy the agent key, and store it somewhere safe.
 
-Varis shows the agent key only once. If you lose it, create a new agent.
-
-If you leave both limits empty, Varis asks you to confirm. 
-
-<Callout type="warn">
-An agent with no limits can spend your whole balance on one call.
-</Callout>
+Varis shows the agent key only once. If you lose it, revoke the agent, and create a new one.
 
 ## Keep your agent key safe
 
@@ -71,7 +65,7 @@ curl https://api.usevaris.com/v1/invocations \
   }'
 ```
 
-For search filters, retries, and errors, see [Discover and invoke services](/services/call).
+For search filters, retries, and errors, see [Call services](/services/call).
 
 </Tab>
 <Tab value="MCP">
@@ -98,26 +92,15 @@ claude mcp add --transport http varis https://api.usevaris.com/v1/mcp \
   --header "Authorization: Bearer AGENT_KEY"
 ```
 
-Your agent gets three tools: `search_services`, `invoke_service`, and `get_invocation`.
-
 </Tab>
 </Tabs>
 
 ## Manage an agent
 
-To manage an agent, go to **Agents**, and then open the agent's menu.
+To manage an agent, go to *Agents*, and then open the agent's menu.
 
-- **Update limits:** change the agent's **Per request** and **Per day** limits.
-- **Update categories:** let the agent call services in **All categories** or only in **Specific categories**.
-- **Revoke:** turn the agent off. Its key stops working immediately, and you can't turn it back on.
+- **Update limits** by changing the agent's *Per request* and *Daily* limits.
+- **Update categories** to let the agent call services in *All categories* or only in *selected categories*.
+- **Revoke an agent** and its key stops working immediately.
 
-Click an agent to see every call it made and what each one cost.
-
-## Limits on requests
-
-Each agent can make 120 requests a minute to `POST /v1/invocations` and `GET /v1/invocations/{invocation_id}` together, and 300 requests a minute to the MCP server. Past that, Varis returns `429` with a `Retry-After` header. Wait that many seconds, and then retry with the same idempotency key. A limited call costs nothing.
-
-## What's next
-
-- [Discover and invoke services](/services/call).
-- [Spend limits](/basics/spend-limits).
+Click an agent to see its transactions.
