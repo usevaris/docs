@@ -4,27 +4,7 @@
   "root": true,
   "pages": [
     "index",
-    "---Skills---",
-    "getSkill",
-    "getSkillById",
-    "installSkill",
-    "downloadSkillBundle",
-    "---Services---",
-    "searchServices",
-    "getService",
-    "publishService",
-    "updateService",
-    "invoke",
-    "getInvocation",
     "sendInvocationNotification",
-    "---CLI---",
-    "startDeviceAuthorisation",
-    "exchangeDeviceCode",
-    "logout",
-    "---Auth & Identity---",
-    "listMyOwners",
-    "listMyAgents",
-    "---Miscellaneous---",
     "listSigningKeys"
   ]
 }

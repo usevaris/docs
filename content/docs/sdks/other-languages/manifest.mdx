@@ -125,7 +125,7 @@ For the full API contracts, see the [API Reference](/reference).
 | `description` | Yes | What the service does, in 20 to 1,024 characters. |
 | `instructions` | No | How agents should use the service, up to 2,000 characters. |
 | `service_type` | Yes | One of `data`, `content`, `tool`, `skill`, `compute`, `memory`, `storage`, `model`, or `messaging`. |
-| `categories` | Yes | One or more categories from the [list of categories](/reference/publishService). |
+| `categories` | Yes | One or more [categories](#categories). |
 | `endpoint_url` | Yes | The full `https` address Varis calls. No query string or fragment. |
 | `method` | No | `GET` or `POST`. The default is `GET`. |
 | `price_cents` | No | The price per call in whole US cents. You receive all of it. The default is `0`, which is free. |
@@ -135,6 +135,17 @@ For the full API contracts, see the [API Reference](/reference).
 | `output_schema` | Yes | A JSON Schema for the output. Varis checks every response against it. |
 
 In code, you can set `path` instead of `endpoint_url`. `varis build` joins it to `base_url` and writes the full `endpoint_url` to `varis.json`.
+
+## Categories
+
+A service needs at least one of these categories.
+
+<details>
+<summary>Every category</summary>
+
+`accounting`, `advertising`, `aerospace`, `agents`, `agriculture`, `ai`, `analytics`, `animation`, `apis`, `architecture`, `art`, `astrology`, `astronomy`, `audio`, `audio-processing`, `authentication`, `automation`, `automotive`, `aviation`, `banking`, `beauty`, `biology`, `biotech`, `blockchain`, `books`, `branding`, `browser-automation`, `business-intelligence`, `calendar`, `careers`, `census`, `charity`, `chemistry`, `civil-engineering`, `climate`, `clinical-trials`, `cloud`, `code-generation`, `code-review`, `collaboration`, `comics`, `commodities`, `compliance`, `computer-vision`, `construction`, `consulting`, `contracts`, `copywriting`, `credit`, `crm`, `crypto`, `culture`, `customer-support`, `databases`, `datasets`, `dating`, `defense`, `demographics`, `design`, `developer-tools`, `devops`, `diy`, `documents`, `earth-science`, `ecology`, `ecommerce`, `economics`, `education`, `elections`, `electrical-engineering`, `email`, `embeddings`, `employment`, `energy`, `entertainment`, `environment`, `esports`, `evaluation`, `events`, `family`, `fashion`, `file-conversion`, `film`, `finance`, `fitness`, `food`, `forex`, `fraud-detection`, `gaming`, `gardening`, `genealogy`, `genomics`, `geolocation`, `geopolitics`, `geospatial`, `governance`, `government`, `graphic-design`, `hardware`, `health`, `healthcare`, `higher-education`, `history`, `home`, `hospitality`, `housing`, `human-resources`, `human-rights`, `humor`, `identity-verification`, `image-generation`, `image-processing`, `immigration`, `infrastructure`, `insurance`, `intellectual-property`, `international-relations`, `inventory`, `investing`, `invoicing`, `iot`, `journalism`, `k12`, `knowledge-base`, `kyc`, `language-learning`, `law-enforcement`, `legal`, `lending`, `lifestyle`, `llm`, `localization`, `logistics`, `machine-learning`, `manufacturing`, `maps`, `maritime`, `market-research`, `marketing`, `marketplace`, `materials-science`, `mathematics`, `mechanical-engineering`, `media`, `medical-imaging`, `medicine`, `mental-health`, `military`, `mobile-development`, `monitoring`, `mortgage`, `music`, `networking`, `news`, `nlp`, `nonprofit`, `notifications`, `nutrition`, `observability`, `ocr`, `oil-and-gas`, `open-data`, `open-source`, `outdoors`, `parenting`, `patents`, `payments`, `payroll`, `pdf`, `personal-finance`, `pets`, `pharmaceuticals`, `philosophy`, `photography`, `physics`, `podcasts`, `policy`, `politics`, `pricing`, `privacy`, `procurement`, `productivity`, `project-management`, `prompts`, `psychology`, `public-health`, `public-records`, `public-relations`, `public-safety`, `public-transit`, `publishing`, `quantum-computing`, `real-estate`, `recipes`, `recruiting`, `reference`, `relationships`, `religion`, `renewable-energy`, `research`, `restaurants`, `retail`, `robotics`, `sales`, `sanctions`, `scheduling`, `science`, `scraping`, `search`, `security`, `semiconductors`, `seo`, `shipping`, `shopping`, `small-business`, `sms`, `social-media`, `sociology`, `software-engineering`, `space`, `speech`, `sports`, `startups`, `statistics`, `stocks`, `supply-chain`, `sustainability`, `tax`, `telecommunications`, `television`, `testing`, `text-to-speech`, `ticketing`, `time-series`, `trading`, `transcription`, `translation`, `transportation`, `travel`, `ui-design`, `urban-planning`, `utilities`, `vector-search`, `venture-capital`, `veterinary`, `video`, `video-processing`, `weather`, `web-development`, `web3`, `wellness`, `writing`
+
+</details>
 
 ## Rules
 

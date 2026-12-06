@@ -19,24 +19,29 @@ const docs = defineDocs({
   },
 });
 
-// Operations in openapi.yaml that get no reference page: deprecated, and
-// kept in the contract only while callers move off them. Named by
-// operationId, which is each page's file name.
-const deprecatedOperations = ['invokeDeprecated'];
+// The operations in openapi.yaml that get a reference page: the ones a
+// provider without the SDK calls to run a service. Agents use the MCP
+// server, and the SDK and CLI cover the rest, so the other operations stay
+// in the contract without a page. Named by operationId, which is each
+// page's file name.
+const documentedOperations = ['sendInvocationNotification', 'listSigningKeys'];
 
-function withoutOperations<T extends { files: { path: string }[] }>(source: T, operationIds: string[]): T {
+function onlyOperations<T extends { files: { path: string }[] }>(source: T, operationIds: string[]): T {
   return {
     ...source,
-    files: source.files.filter((file) => !operationIds.some((id) => file.path.endsWith(`/${id}.json`) || file.path.endsWith(`/${id}`))),
+    // Each page's path is reference/<operationId>.mdx.
+    files: source.files.filter((file) => {
+      const name = file.path.split('/').pop()?.replace(/\.[^.]+$/, '');
+      return name !== undefined && operationIds.includes(name);
+    }),
   };
 }
 
 export const source = loader(
   {
     docs: docs.toFumadocsSource(),
-    // One virtual page per operation in openapi.yaml, under /docs/reference,
-    // less the deprecated ones.
-    openapi: withoutOperations(await openapi.staticSource({ baseDir: 'reference' }), deprecatedOperations),
+    // One virtual page per documented operation, under /docs/reference.
+    openapi: onlyOperations(await openapi.staticSource({ baseDir: 'reference' }), documentedOperations),
   },
   {
     baseUrl: '/',

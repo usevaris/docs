@@ -44,7 +44,7 @@ const sections = [
   },
   {
     folder: "reference",
-    blurb: "Rawdogging it? Find every endpoint of the Varis API.",
+    blurb: "No SDK? Verify Varis's requests and report on long calls.",
   },
 ];
 

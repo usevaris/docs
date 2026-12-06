@@ -51,22 +51,16 @@ info:
     url: https://usevaris.com/terms
   # Markdown. Becomes the landing page of generated docs.
   description: |
-    Varis lets autonomous agents discover, pay for, and invoke software
-    capabilities published by independent developers.
+    The Varis API lets agents find, pay for, and call services that developers
+    publish.
 
-    Two credential types reach this API:
+    Send one of these credentials as a bearer token:
 
-    - An **agent key** (`var_ak_`) invokes services and spends credits against
-      its owner's balance.
-    - A **device token** (`var_dt_`) identifies a developer signed in with
-      `varis login`. Sent with `X-Varis-Owner-Identifier`, it publishes and
-      updates that owner's services. It never invokes and never spends.
+    - **Agent key** (`var_ak_`): calls services and spends the owner's balance.
+    - **Device token** (`var_dt_`): a developer signed in with `varis login`.
+      Send it with `X-Varis-Owner-Identifier` to publish and manage services.
 
-    Sending the wrong credential type is a `403`, not a `401`. The credential
-    is valid; it is not permitted for that operation.
-
-    A provider reports on a long-running task with a **notification token**
-    (`var_nt_`) that Varis sends with that call. It works only for that call.
+    The wrong credential type returns `403`.
 
 # -----------------------------------------------------------------------------
 # servers: base URLs. Every path below is appended to these.
@@ -106,25 +100,17 @@ security:
 # -----------------------------------------------------------------------------
 tags:
   - name: Gateway
-    description: Invoking services and checking on invocations.
+    description: Call services and check on calls.
   - name: Provider notifications
-    description: |
-      How a provider reports on a call that takes longer than 30 seconds.
-      The SDK sends these for you.
+    description: Report on a call that takes longer than 30 seconds. The SDK sends these for you.
   - name: Services
-    description: Publishing, updating, and finding services.
+    description: Publish, update, and find services.
   - name: Skills
-    description: |
-      Installing and updating skills on your agents from the `varis` CLI.
-      Agents get skills themselves through the MCP server's `get_skill` tool.
+    description: Install and update skills on your agents. Agents get skills through the MCP server's `get_skill` tool.
   - name: CLI
-    description: |
-      Signing in the `varis` CLI. The device authorisation flow from RFC 8628:
-      the CLI starts a sign-in, the developer approves it in the dashboard, and
-      the CLI collects a device token.
+    description: Sign in the `varis` CLI, and list your owners and agents.
   - name: Request signing
-    description: |
-      The public keys that verify requests Varis sends to your endpoint.
+    description: The public keys that verify requests Varis sends to your endpoint.
 
 # =============================================================================
 # paths: the API itself.
@@ -159,30 +145,15 @@ paths:
       # The long version. Markdown. This is where behaviour that the schema
       # cannot express goes.
       description: |
-        Validates the input against the service's declared input schema, calls
-        the provider, and validates the response against the declared output
-        schema. A response that violates the output schema is a failure: the
-        provider has not delivered.
+        Calls a service with your input. Varis checks the input and the output
+        against the service's schemas.
 
-        A provider has 30 seconds to give its first answer. A provider can
-        answer that it has started instead, and finish later. The call then
-        returns `202` with `status: "in_progress"`. Retry with the same
-        `Idempotency-Key`, or call `GET /v1/invocations/{invocation_id}`,
-        after `Retry-After` seconds. An accepted call fails if the provider
-        reports nothing for 300 seconds, and every call fails 24 hours after
-        it starts.
+        If the call runs longer than 30 seconds, it returns `202`. After
+        `Retry-After` seconds, retry with the same `Idempotency-Key`, or call
+        `GET /v1/invocations/{invocation_id}`. A retry never runs or charges the
+        call again.
 
-        A retry with the same `Idempotency-Key`, service, and input never runs
-        the call again or charges again. It returns the call's recorded
-        outcome, with the original `request_id` and `"replayed": true`. A key
-        stays reserved while its call runs and for 48 hours after it ends.
-
-        Varis keeps a successful output, encrypted, for one hour after it's
-        first returned, or 24 hours after the call ends if it's never
-        returned. After that, a same-key retry or a lookup returns `410`
-        with `output_burnt`.
-
-        Requires an agent key. A developer API key is rejected with `403`.
+        Requires an agent key.
       tags: [Gateway]
       # Overrides the top-level default. Here it happens to match, but stating
       # it explicitly means changing the global default later cannot silently
@@ -206,10 +177,7 @@ paths:
       responses:
         "200":
           # Required on every response. Docs show it beside the status code.
-          description: |
-            The provider returned output matching its declared schema. On a
-            same-key retry, `replayed` is `true` and `request_id` is the
-            original call's.
+          description: The call succeeded. On a retry, `replayed` is `true`.
           # Response headers worth documenting. Most are not.
           headers:
             X-Varis-Request-Id:
@@ -250,10 +218,7 @@ paths:
         "202":
           $ref: "#/components/responses/InvocationInProgress"
         "400":
-          description: |
-            The request is malformed, or `input` violates the service's
-            declared input schema. No invocation row is written and the
-            provider is never called.
+          description: The request is malformed, or `input` doesn't match the service's input schema. You aren't charged.
           content:
             application/json:
               schema:
@@ -275,16 +240,13 @@ paths:
         "402":
           $ref: "#/components/responses/InsufficientFunds"
         "403":
-          description: |
-            The credential is valid but not permitted. Sending a developer API
-            key here, or an agent whose limits or category scope exclude this
-            service.
+          description: The credential isn't an agent key, or the agent's limits don't allow this service.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
         "404":
-          description: No such service, or the service is not published.
+          description: No published service has that ID.
           content:
             application/json:
               schema:
@@ -313,17 +275,11 @@ paths:
       operationId: getInvocation
       summary: Get invocation
       description: |
-        Returns the outcome of an earlier call, without running it again or
-        charging: its progress while it runs, its output once it succeeds,
-        or its error if it failed. The answer is the one a same-key retry of
-        `POST /v1/invocations` gets, so `replayed` is always `true` and
-        `request_id` is the original call's.
+        Returns an earlier call's progress, output, or error. It doesn't run the
+        call again or charge.
 
-        Any agent of the same owner can look up the call. Another owner's
-        call is a `404`.
-
-        A lookup counts as a read of the output, and shares the agent's limit
-        of 120 requests a minute with `POST /v1/invocations`.
+        Any agent of the same owner can look up a call. Lookups count toward the
+        agent's limit of 120 requests a minute.
       tags: [Gateway]
       security:
         - agentKey: []
@@ -353,13 +309,13 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
-          description: The credential is valid but isn't an agent key.
+          description: The credential isn't an agent key.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
         "404":
-          description: No such invocation, or it belongs to another owner.
+          description: No invocation with that ID belongs to your owner.
           content:
             application/json:
               schema:
@@ -391,27 +347,21 @@ paths:
       operationId: sendInvocationNotification
       summary: Send notification
       description: |
-        Tells Varis how a call is going, from the provider's side: `started`,
-        `running`, `completed` with a result, or `failed`. Authenticate with
-        the notification token Varis sent with the call, in the
-        `X-Varis-Notification-Token` header. It works only for that call.
+        Reports on a call your service accepted: `started`, `running`,
+        `completed` with a result, or `failed`. The SDK sends these for you.
 
-        A provider accepts a call in one of two ways: it answers the call
-        with `202` and `{"status":"started"}`, or it sends a `started`
-        notification before it answers. After a `started` notification, a
-        `2xx` answer, or no answer within 30 seconds, leaves the call
-        running, and a non-`2xx` answer fails it.
+        Send the notification token as a bearer token. Varis sends you the token
+        with the call, in `X-Varis-Notification-Token`.
 
-        Once accepted, the call fails if Varis receives no notification for
-        300 seconds. Send `running` at least every 30 seconds while the work
-        runs. Every call fails 24 hours after it starts.
+        - To accept a call, answer it with `202` and `{"status":"started"}`, or
+          send `started` before you answer.
+        - Send `running` at least every 30 seconds. A call fails after 300
+          seconds without a notification.
+        - Every call fails 24 hours after it starts.
+        - When an answer has `continue: false`, the call is over. Stop reporting
+          on it.
 
-        Every answer carries `continue`. `false` means the call is over:
-        stop reporting on it and don't send its result. Varis doesn't stop
-        your job, or signal it in any other way. Whether to stop the work is
-        up to you.
-
-        Varis accepts up to 120 notifications a minute for one call.
+        You can send up to 120 notifications a minute for one call.
       tags: [Provider notifications]
       security:
         - notificationToken: []
@@ -447,10 +397,7 @@ paths:
                   status: failed
       responses:
         "200":
-          description: |
-            Varis recorded the notification. `continue` is `true` after
-            `started` or `running`, and `false` after `completed` or
-            `failed`, or when the call already succeeded.
+          description: Recorded. `continue` is `false` once the call is over.
           headers:
             X-Varis-Request-Id:
               $ref: "#/components/headers/RequestId"
@@ -470,9 +417,7 @@ paths:
                     continue: false
                     request_id: var_req_fc8e8702-6a7f-4f3f-9147-748936e5fee1
         "400":
-          description: |
-            The body isn't one of the four shapes. `continue` is `true`: the
-            call goes on, so fix the body and send it again.
+          description: The body isn't valid. `continue` is `true`, so fix it and send it again.
           content:
             application/json:
               schema:
@@ -484,9 +429,7 @@ paths:
                   message: The notification body is invalid.
                 request_id: var_req_fc8e8702-6a7f-4f3f-9147-748936e5fee1
         "401":
-          description: |
-            The notification token is missing, invalid, expired, or belongs
-            to another call. `continue` is `false`.
+          description: The token is missing, invalid, expired, or for another call. `continue` is `false`.
           content:
             application/json:
               schema:
@@ -498,11 +441,7 @@ paths:
                   message: The notification token is missing, invalid, or expired.
                 request_id: var_req_fc8e8702-6a7f-4f3f-9147-748936e5fee1
         "410":
-          description: |
-            The call has already failed, for example after 300 seconds
-            without a notification, or past its 24-hour limit.
-            `error.failure_reason` says why, and `error.code` is the code the
-            agent got. `continue` is `false`.
+          description: The call already failed. `error.failure_reason` says why. `continue` is `false`.
           content:
             application/json:
               schema:
@@ -516,10 +455,9 @@ paths:
                 request_id: var_req_fc8e8702-6a7f-4f3f-9147-748936e5fee1
         "413":
           description: |
-            The `completed` result is larger than 4 MB of JSON. The call
-            fails with `output_too_large`, and the agent isn't charged.
-            Return a large result as a URL to your own storage instead.
-            `continue` is `false`.
+            The result is larger than 4 MB of JSON. The call fails, and the agent
+            isn't charged. Return a URL to your own storage instead. `continue` is
+            `false`.
           content:
             application/json:
               schema:
@@ -534,10 +472,7 @@ paths:
                   failure_reason: output_too_large
                 request_id: var_req_fc8e8702-6a7f-4f3f-9147-748936e5fee1
         "422":
-          description: |
-            The `completed` result doesn't match the service's output schema.
-            The call fails with `schema_violation`, and the agent isn't
-            charged. `continue` is `false`.
+          description: The result doesn't match the service's output schema. The call fails, and the agent isn't charged. `continue` is `false`.
           content:
             application/json:
               schema:
@@ -552,9 +487,7 @@ paths:
                       message: must be string
                 request_id: var_req_fc8e8702-6a7f-4f3f-9147-748936e5fee1
         "429":
-          description: |
-            More than 120 notifications a minute for this call. `continue` is
-            `true`: wait for the number of seconds in `Retry-After`.
+          description: More than 120 notifications a minute. Wait `Retry-After` seconds. `continue` is `true`.
           headers:
             Retry-After:
               schema:
@@ -565,9 +498,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/NotificationAnswer"
         "500":
-          description: |
-            Varis couldn't record the notification. `continue` is `true`:
-            send it again.
+          description: Varis couldn't record the notification. Send it again. `continue` is `true`.
           content:
             application/json:
               schema:
@@ -589,15 +520,7 @@ paths:
       operationId: invokeDeprecated
       summary: Invoke a service (deprecated)
       deprecated: true
-      description: |
-        Use `POST /v1/invocations` instead. This endpoint takes the same
-        request and returns the same responses, and keeps working for
-        integrations that already call it.
-
-        Every response also carries two headers:
-
-        - `Deprecation: @1793491200`: deprecated since 1 November 2026.
-        - `Link: <https://api.usevaris.com/v1/invocations>; rel="successor-version"`.
+      description: Use `POST /v1/invocations` instead. It takes the same request and returns the same responses.
       tags: [Gateway]
       security:
         - agentKey: []
@@ -607,7 +530,7 @@ paths:
         $ref: "#/components/requestBodies/Invoke"
       responses:
         "200":
-          description: The provider returned output matching its declared schema.
+          description: The call succeeded.
           headers:
             X-Varis-Request-Id:
               $ref: "#/components/headers/RequestId"
@@ -626,9 +549,7 @@ paths:
         "202":
           $ref: "#/components/responses/InvocationInProgress"
         "400":
-          description: |
-            The request is malformed, or `input` violates the service's
-            declared input schema.
+          description: The request is malformed, or `input` doesn't match the service's input schema.
           content:
             application/json:
               schema:
@@ -638,15 +559,13 @@ paths:
         "402":
           $ref: "#/components/responses/InsufficientFunds"
         "403":
-          description: |
-            The credential is valid but not permitted, or the agent's limits
-            or category scope exclude this service.
+          description: The credential isn't an agent key, or the agent's limits don't allow this service.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
         "404":
-          description: No such service, or the service is not published.
+          description: No published service has that ID.
           content:
             application/json:
               schema:
@@ -673,11 +592,9 @@ paths:
       operationId: searchServices
       summary: Search services
       description: |
-        Returns published services only. Accepts either credential type.
+        Finds published services. Accepts an agent key or a device token.
 
-        Different parameters are ANDed. Repeated `category` values are ORed.
-        So `?q=weather&category=climate&category=science` means "matches weather,
-        AND is in climate or science".
+        Filters combine with AND. Repeated `category` values combine with OR.
       tags: [Services]
       # Two entries means OR: an agent key works, or a signed-in developer
       # does. The developer entry lists two schemes in one map, which is an
@@ -692,25 +609,15 @@ paths:
         - name: q
           in: query
           description: |
-            Full-text search over name and description, with name weighted
-            higher.
-
-            Pass two to four capability words, not a sentence. Unquoted terms
-            are ANDed, so every word must appear in the same service. "weather
-            rainfall" works; "find me a weather service with rainfall data"
-            matches nothing.
-
-            Words are stemmed, so "rainfalls" finds "rainfall". Partial words
-            are not: "weath" matches nothing.
-
-            Supported syntax: `OR` between terms, `"quoted phrases"` for
-            adjacent words, and `-excluded` to remove a term.
+            Two to four words that describe what you need, such as
+            `weather rainfall`. Every word must match, and partial words don't.
+            Supports `OR`, `"quoted phrases"`, and `-excluded` terms.
           schema:
             type: string
           example: weather rainfall
         - name: category
           in: query
-          description: Filter by category slug. Repeat for several; they are ORed.
+          description: A category slug. Repeat it to match any of several.
           schema:
             # An array in a query string. The default serialisation repeats the
             # key: ?category=a&category=b
@@ -719,10 +626,7 @@ paths:
               $ref: "#/components/schemas/ServiceCategory"
         - name: max_price_cents
           in: query
-          description: |
-            Exclude services that charge more than this per invocation, in US
-            cents. Compared against the charge, the price plus the Varis fee,
-            so a 3 cent service is excluded by `3` and included by `4`.
+          description: The highest charge per call, in US cents, with Varis's fee included.
           schema:
             type: integer
             # Constraints. Generators emit them as runtime validation and docs
@@ -739,11 +643,7 @@ paths:
             default: 20
         - name: cursor
           in: query
-          description: |
-            The `next_cursor` from a previous page. Every other filter must be
-            repeated alongside it, because the cursor carries position only.
-
-            Prefer following `next_url`, which already carries them.
+          description: The `next_cursor` from the previous page. Send the same filters with it, or follow `next_url` instead.
           schema:
             type: string
       responses:
@@ -768,17 +668,12 @@ paths:
                     # A 3.1 union type. In 3.0 this was `nullable: true`, which
                     # no longer exists. Generators emit `string | null`.
                     type: [string, "null"]
-                    description: |
-                      Opaque. Pass it back as `cursor` to get the next page.
-                      Null on the last page.
+                    description: Pass it as `cursor` to get the next page. `null` on the last page.
                   next_url:
                     type: [string, "null"]
-                    description: |
-                      The next page as a complete URL, with every filter from
-                      this request already applied. GET it directly rather than
-                      reassembling the query. Null on the last page.
+                    description: The next page's full URL, with your filters. `null` on the last page.
         "400":
-          description: A parameter is malformed, or the cursor is not valid.
+          description: A parameter or the cursor isn't valid.
           content:
             application/json:
               schema:
@@ -792,19 +687,12 @@ paths:
       operationId: publishService
       summary: Publish service
       description: |
-        Creates a service, or updates the existing one with the same `slug`
-        under your ownership.
+        Creates a service, or updates yours with the same `slug`. An unchanged
+        definition writes nothing and returns `unchanged: true`.
 
-        The slug identifies the service permanently. Changing a slug creates a
-        second service rather than renaming the first.
+        You can't rename a slug. A new slug creates a new service.
 
-        Publishing is idempotent. Sending an unchanged definition returns `200`
-        with `unchanged: true` and writes nothing, which is what makes
-        `varis publish` safe to run on every deploy.
-
-        Requires a signed-in developer who is a member of the owner named in
-        `X-Varis-Owner-Identifier`. The published service is attributed to that
-        person.
+        Requires a device token and `X-Varis-Owner-Identifier`.
       tags: [Services]
       security:
         - deviceToken: []
@@ -820,26 +708,19 @@ paths:
         # means the service already existed, and `unchanged` says whether
         # anything about it moved.
         "200":
-          description: The service already existed. It was updated, or nothing changed.
+          description: The service existed. It was updated, or nothing changed.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/PublishedService"
         "201":
-          description: A new service was created.
+          description: The service was created.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/PublishedService"
         "400":
-          description: |
-            The service definition is invalid. A non-HTTPS or unreachable
-            endpoint, a malformed JSON Schema, a negative price, a description
-            under 20 characters, an unknown category slug, or no categories at
-            all.
-
-            Every problem is reported at once in `details`, so a caller fixing
-            a definition does not need one round trip per field.
+          description: The definition isn't valid. `details` lists every problem.
           content:
             application/json:
               schema:
@@ -857,9 +738,7 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
-          description: |
-            An agent key was sent, or the developer key lacks the
-            `services:write` scope.
+          description: An agent key was sent, or you aren't a member of the owner.
           content:
             application/json:
               schema:
@@ -884,10 +763,8 @@ paths:
       operationId: getService
       summary: Get service
       description: |
-        Published services are readable by any credential. An agent, or any
-        caller that doesn't own the service, gets it as discovery lists it,
-        with `price_usd`. The service's own owner gets it as they publish it,
-        with `price_cents`, `endpoint_url`, and `method`.
+        Returns a published service. Its owner also gets `price_cents`,
+        `endpoint_url`, and `method`. Everyone else gets `price_usd`.
       tags: [Services]
       security:
         - agentKey: []
@@ -895,10 +772,7 @@ paths:
           developerOwner: []
       responses:
         "200":
-          description: |
-            The service. Its owner reads it as they publish it, with
-            `price_cents`. Anyone else reads it as discovery lists it, with
-            `price_usd`.
+          description: The service.
           content:
             application/json:
               schema:
@@ -964,7 +838,7 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
         "404":
-          description: No such service, or it is not published.
+          description: No published service has that ID.
           content:
             application/json:
               schema:
@@ -974,12 +848,10 @@ paths:
       operationId: updateService
       summary: Update service
       description: |
-        Partial update. Omitted fields are left unchanged. Requires a signed-in
-        developer who is a member of the owner named in
-        `X-Varis-Owner-Identifier`, and the service must belong to that owner.
+        Changes only the fields you send. You can't change `slug`.
 
-        `slug` is immutable. Publishing under a new slug creates a second
-        service.
+        Requires a device token and `X-Varis-Owner-Identifier`. The service must
+        belong to that owner.
       tags: [Services]
       security:
         - deviceToken: []
@@ -1001,7 +873,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/OwnedService"
         "400":
-          description: The update is invalid.
+          description: The update isn't valid.
           content:
             application/json:
               schema:
@@ -1009,15 +881,13 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
-          description: |
-            The service belongs to another owner, an agent key was sent, or the
-            key lacks the `services:write` scope.
+          description: The service belongs to another owner, or an agent key was sent.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
         "404":
-          description: No such service.
+          description: No service has that ID.
           content:
             application/json:
               schema:
@@ -1052,16 +922,11 @@ paths:
       operationId: startDeviceAuthorisation
       summary: Start sign-in
       description: |
-        Starts `varis login`. Returns a device code for the CLI to poll with, a
-        user code for the developer to enter at `verification_uri`, and how
-        often to poll.
+        Starts a CLI sign-in. Show the developer `user_code` and
+        `verification_uri`. Then poll `POST /v1/cli/device/token` with
+        `device_code` every `interval` seconds.
 
-        The device code is a secret and this is its only copy. Varis stores
-        its hash. The handshake expires after `expires_in` seconds, 10 minutes,
-        whether or not anyone approves it.
-
-        Unauthenticated, because the developer has no token yet, so limited
-        per IP address.
+        The codes expire after `expires_in` seconds. Needs no credential.
       tags: [CLI]
       # An empty list overrides the document-wide default: no credential.
       security: []
@@ -1073,13 +938,14 @@ paths:
               $ref: "#/components/schemas/DeviceCodeRequest"
       responses:
         "200":
-          description: The sign-in has started. Show the user code and poll.
+          description: The sign-in started.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/DeviceCode"
         "400":
-          description: The body is not JSON, or `device_name` is missing or blank.
+          description: |
+            `device_name` is missing or blank.
           content:
             application/json:
               schema:
@@ -1087,7 +953,7 @@ paths:
         "429":
           $ref: "#/components/responses/RateLimited"
         "500":
-          description: The sign-in could not be started. Retry.
+          description: The sign-in couldn't start. Try again.
           content:
             application/json:
               schema:
@@ -1098,17 +964,14 @@ paths:
       operationId: exchangeDeviceCode
       summary: Get sign-in token
       description: |
-        Poll this with the device code from `/v1/cli/device/code` every
-        `interval` seconds. Until the developer decides, it answers
-        `authorization_pending`. Once they approve, it returns a device token,
-        exactly once.
+        Polls for the device token. Send `device_code` every `interval` seconds.
 
-        Answers in OAuth's own shape (RFC 6749 section 5, RFC 8628 section
-        3.5), not the Varis error envelope, so any device-flow client reads
-        it. Stop polling on `access_denied`, `expired_token`, or
+        It returns `authorization_pending` until the developer approves, and then
+        the token, once. Stop polling on `access_denied`, `expired_token`, or
         `invalid_grant`.
 
-        Unauthenticated: the device code is the credential.
+        Errors follow OAuth's format, not the Varis error format. Needs no
+        credential.
       tags: [CLI]
       security: []
       requestBody:
@@ -1124,7 +987,7 @@ paths:
                   example: var_dc_8fK2mQ4pL7xR3nT8wY6zB1cD5eF0gH2jK4mN9pQr
       responses:
         "200":
-          description: Approved. Store the token; it is never shown again.
+          description: Approved. Store the token. It isn't shown again.
           headers:
             Cache-Control:
               schema:
@@ -1135,7 +998,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/DeviceToken"
         "400":
-          description: Not approved yet, or never will be. See `error`.
+          description: Not approved yet, or denied. See `error`.
           content:
             application/json:
               schema:
@@ -1154,10 +1017,7 @@ paths:
                     interval: 10
                     request_id: var_req_fc8e8702-6a7f-4f3f-9147-748936e5fee1
         "429":
-          description: |
-            Too many polls from this IP address, across every sign-in from it.
-            The body is `slow_down`, so a device-flow client backs off and
-            keeps polling. Wait at least `Retry-After` seconds.
+          description: Too many polls from this IP address. Wait `Retry-After` seconds, then keep polling.
           headers:
             Retry-After:
               schema:
@@ -1168,7 +1028,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/DeviceTokenError"
         "500":
-          description: The poll failed on the server. Poll again after `interval`.
+          description: Poll again after `interval` seconds.
           content:
             application/json:
               schema:
@@ -1179,19 +1039,16 @@ paths:
       operationId: logout
       summary: Sign out
       description: |
-        Revokes the device token that sends the request, and only that one.
-        Other machines signed in as the same developer stay signed in; sign
-        them out from the dashboard's Devices settings.
+        Revokes the device token that sends the request. Other machines stay
+        signed in.
 
-        Needs only the device token. Afterwards the token is rejected on
-        every route, this one included, so a second call is a `401`. Treat
-        that as success: the machine is signed out either way.
+        A second call returns `401`. Treat it as success.
       tags: [CLI]
       security:
         - deviceToken: []
       responses:
         "200":
-          description: This machine is signed out.
+          description: Signed out.
           content:
             application/json:
               schema:
@@ -1206,7 +1063,7 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
-          description: An agent key was sent. Only a device token can log out.
+          description: An agent key was sent.
           content:
             application/json:
               schema:
@@ -1217,18 +1074,16 @@ paths:
       operationId: listMyOwners
       summary: List owners
       description: |
-        The owners the signed-in developer is a member of, with their role in
-        each. `varis init` shows these as a picker and writes the chosen
-        `id` into `varis.json` as `owner_id`.
+        Lists the owners you belong to, with your role in each. Send an owner's
+        `id` as `X-Varis-Owner-Identifier`.
 
-        Needs only the device token. `X-Varis-Owner-Identifier` is ignored,
-        because choosing an owner is what this list is for.
+        Needs only a device token.
       tags: [CLI]
       security:
         - deviceToken: []
       responses:
         "200":
-          description: Every owner you belong to, sorted by name.
+          description: Your owners, sorted by name.
           content:
             application/json:
               schema:
@@ -1244,7 +1099,7 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
-          description: An agent key was sent. Only a device token acts for a developer.
+          description: An agent key was sent.
           content:
             application/json:
               schema:
@@ -1254,20 +1109,14 @@ paths:
     get:
       operationId: listMyAgents
       summary: List agents
-      description: |
-        Your live agents in the owner named in `X-Varis-Owner-Identifier`:
-        only the ones you created, because those are the agents you can
-        install skills on. `varis skills add` shows these as a picker.
-
-        Each agent carries `skills_folder`, where the app it runs in reads
-        skills from, worked out from the name its client registered with.
+      description: Lists the agents you created in the owner. You can install skills on these agents.
       tags: [CLI]
       security:
         - deviceToken: []
           developerOwner: []
       responses:
         "200":
-          description: Your live agents in the owner, oldest first.
+          description: Your live agents, oldest first.
           content:
             application/json:
               schema:
@@ -1301,13 +1150,10 @@ paths:
       operationId: getSkill
       summary: Get skill
       description: |
-        One listed skill by its handle: what it does, who publishes it, its
-        install price, version, and licence. `varis skills add` shows this
-        before it charges anything.
+        Returns a listed skill by its handle. To get the skill's files as an agent,
+        use the MCP server's `get_skill` tool.
 
-        With a device token, the response also lists which of your agents in
-        the owner already have the skill, in `installed_on`. Installing on
-        those agents updates them instead of charging the install price again.
+        With a device token, `installed_on` lists your agents that have the skill.
       tags: [Skills]
       security:
         - deviceToken: []
@@ -1326,9 +1172,7 @@ paths:
                     $ref: "#/components/schemas/Skill"
                   installed_on:
                     type: array
-                    description: |
-                      Your agents in the owner with this skill installed.
-                      Present only with a device token.
+                    description: Your agents in the owner that have the skill. Only with a device token.
                     items:
                       type: string
                     example: [var_agnt_Kq3vN8sT2wXyZa]
@@ -1343,9 +1187,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
         "404":
-          description: |
-            No listed skill has that handle. A skill that's deprecated, or has
-            no approved version yet, isn't listed.
+          description: No listed skill has that handle.
           content:
             application/json:
               schema:
@@ -1365,13 +1207,10 @@ paths:
       operationId: getSkillById
       summary: Get skill by ID
       description: |
-        One listed skill by its ID, as [Get a skill](#operation/getSkill)
-        reads it by handle. The response carries the skill's `handle`, which
-        the install route takes.
+        Returns a listed skill by its ID. To get the skill's files as an agent,
+        use the MCP server's `get_skill` tool.
 
-        With a device token, the response also lists which of your agents in
-        the owner already have the skill, in `installed_on`. Installing on
-        those agents updates them instead of charging the install price again.
+        With a device token, `installed_on` lists your agents that have the skill.
       tags: [Skills]
       security:
         - deviceToken: []
@@ -1390,9 +1229,7 @@ paths:
                     $ref: "#/components/schemas/Skill"
                   installed_on:
                     type: array
-                    description: |
-                      Your agents in the owner with this skill installed.
-                      Present only with a device token.
+                    description: Your agents in the owner that have the skill. Only with a device token.
                     items:
                       type: string
                     example: [var_agnt_Kq3vN8sT2wXyZa]
@@ -1407,9 +1244,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
         "404":
-          description: |
-            No listed skill has that ID. A skill that's deprecated, or has
-            no approved version yet, isn't listed.
+          description: No listed skill has that ID.
           content:
             application/json:
               schema:
@@ -1423,24 +1258,18 @@ paths:
       operationId: installSkill
       summary: Install skill
       description: |
-        Installs the skill on each agent you name, or updates it on agents
-        that already have it. `varis skills add` and `varis skills update`
-        both send this.
+        Installs the skill on your agents, or updates agents that already have it.
 
-        - Agents without the skill install it together. Each is charged the
-          install price, and either every install goes through or none does.
-        - Agents with the skill move to its latest version, one at a time.
-          An update is free or costs part of the install price, as the
-          owner's setting for paid updates allows. A version an agent
-          already paid for is never charged again.
+        - New installs charge the install price for each agent. Either all go
+          through, or none do.
+        - Updates are free or paid, as the owner's paid-update setting allows.
+          You never pay twice for a version.
 
-        Every agent gets its own download link, because each copy carries
-        that agent's fingerprint. Download each bundle and unpack it into the
-        agent's skills folder before `expires_at`.
+        Each agent gets its own `bundle`. Download and unpack each one before
+        `expires_at`.
 
-        Requires a signed-in developer who is a member of the owner named in
-        `X-Varis-Owner-Identifier`. Each install is attributed to you, and
-        every agent must be one you created in that owner.
+        Requires a device token and `X-Varis-Owner-Identifier`. Every agent must
+        be one you created in that owner.
       tags: [Skills]
       security:
         - deviceToken: []
@@ -1455,7 +1284,7 @@ paths:
               properties:
                 agent_ids:
                   type: array
-                  description: Your agents to install the skill on, from `GET /v1/me/agents`.
+                  description: Agents to install on, from `GET /v1/me/agents`.
                   minItems: 1
                   maxItems: 50
                   items:
@@ -1463,12 +1292,10 @@ paths:
                   example: [var_agnt_Kq3vN8sT2wXyZa]
                 accept_qualifying_update:
                   type: boolean
-                  description: |
-                    Accepts a paid update. Counts only when the owner's
-                    setting for paid updates is **Agent decides**.
+                  description: Set to `true` to accept a paid update. Applies only when the owner's setting is **Agent decides**.
       responses:
         "200":
-          description: The skill on each agent, with a download link for each.
+          description: The result for each agent, with a download link.
           content:
             application/json:
               schema:
@@ -1490,7 +1317,7 @@ paths:
                         example: release-notes
                   charged_usd:
                     type: string
-                    description: What this request charged in total, in US dollars.
+                    description: The total charged, in US dollars.
                     example: "2.05"
                   agents:
                     type: array
@@ -1507,26 +1334,19 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
         "402":
-          description: |
-            The balance can't cover installing on every new agent. Nothing
-            was installed or charged.
+          description: The balance can't cover every new install. Nothing was charged.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/InsufficientFundsError"
         "403":
-          description: |
-            An agent isn't one you created in the owner, or is revoked; an
-            install is over an agent's spend limit; or you aren't a member of
-            the owner.
+          description: An agent isn't yours or is revoked, an install is over a spend limit, or you aren't a member of the owner.
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
         "404":
-          description: |
-            No skill has that handle, it was deprecated, or it has no approved
-            version yet.
+          description: No listed skill has that handle.
           content:
             application/json:
               schema:
@@ -1541,22 +1361,20 @@ paths:
       - name: token
         in: path
         required: true
-        description: The token at the end of a bundle's `url`.
+        description: The last part of the bundle's `url`.
         schema:
           type: string
     get:
       operationId: downloadSkillBundle
       summary: Download skill bundle
       description: |
-        Downloads one agent's copy of a skill, as a gzipped tar of the
-        skill's folder. The `url` in a bundle from `get_skill` or
-        [Install skill](#operation/installSkill) points here.
+        Downloads one agent's copy of a skill, as a `.tar.gz` file. Use the `url`
+        from a bundle.
 
-        The link works for 10 minutes. It needs no credential. After it
-        expires, ask for the skill again to get a new link. You aren't
-        charged again.
+        The link works for 10 minutes and needs no credential. To get a new link,
+        ask for the skill again. You aren't charged again.
 
-        Each address can download 30 bundles a minute.
+        You can download up to 30 bundles a minute from one IP address.
       tags: [Skills]
       security: []
       responses:
@@ -1564,7 +1382,7 @@ paths:
           description: The skill's folder, as a `.tar.gz` file.
           headers:
             X-Content-SHA256:
-              description: The SHA-256 of the file, in hex. It matches the bundle's `sha256`.
+              description: The file's SHA-256, in hex. Matches the bundle's `sha256`.
               schema:
                 type: string
           content:
@@ -1579,7 +1397,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
         "410":
-          description: The link expired. Ask for the skill again to get a new one.
+          description: The link expired. Ask for the skill again.
           content:
             application/json:
               schema:
@@ -1596,9 +1414,8 @@ paths:
       operationId: listSigningKeys
       summary: List signing keys
       description: |
-        The public keys that verify the signature on requests Varis sends to
-        your endpoint. Use the key whose `kid` matches the request's
-        `X-Varis-Key-Id` header.
+        Returns the public keys that verify requests Varis sends to your
+        endpoint. Use the key whose `kid` matches the `X-Varis-Key-Id` header.
 
         Needs no credential.
       tags: [Request signing]
@@ -1639,30 +1456,20 @@ components:
       # which weekend 7 adds for the MCP server.
       type: http
       scheme: bearer
-      description: An agent key, prefixed `var_ak_`. Invokes and spends.
+      description: An agent key, starting `var_ak_`.
     deviceToken:
       type: http
       scheme: bearer
-      description: |
-        A device token, prefixed `var_dt_`, issued by `varis login` to one
-        machine and stored there. Identifies the human; carries no permissions
-        of its own. Expires 180 days after its last use, and can be revoked
-        from the dashboard.
+      description: A device token, starting `var_dt_`, from `varis login`. Expires 180 days after its last use.
     developerOwner:
       type: apiKey
       in: header
       name: X-Varis-Owner-Identifier
-      description: |
-        The owner the developer is acting for, from varis.json. Only accepted
-        when the device token's user is a member of it.
+      description: The ID of the owner you act for. You must be a member.
     notificationToken:
       type: http
       scheme: bearer
-      description: |
-        A notification token, prefixed `var_nt_`. Varis sends one with each
-        call to a provider, in the `X-Varis-Notification-Token` header. It
-        reports on that one call only, and expires an hour after the call
-        ends. The SDK sends it for you; never log it.
+      description: The notification token Varis sends with a call, starting `var_nt_`. It works only for that call.
 
   # ---------------------------------------------------------------------------
   # Reusable REQUEST parameters. Referenced from an operation's `parameters:`.
@@ -1673,11 +1480,10 @@ components:
       in: header
       required: true
       description: |
-        Scoped to the agent. Reusing a key with the same service and input
-        returns the recorded outcome of the first call and does not invoke
-        the provider again. Reusing a key with a different service or input
-        is a `409`. A key stays reserved while its call runs and for 48 hours
-        after the call ends; after that, it starts a new call.
+        A unique key for the call, such as a UUID. A retry with the same key,
+        service, and input returns the first call's outcome without charging
+        again. The same key with a different service or input returns `409`. A
+        key expires 48 hours after its call ends.
       schema:
         type: string
         maxLength: 255
@@ -1686,7 +1492,7 @@ components:
       name: invocation_id
       in: path
       required: true
-      description: The `invocation_id` from the response that started the call.
+      description: The call's `invocation_id`.
       schema:
         type: string
       example: var_invk_HgD8njwg3gkTca
@@ -1694,7 +1500,7 @@ components:
       name: owner
       in: path
       required: true
-      description: The first half of the skill's handle, `owner/name`.
+      description: The owner part of the skill's handle, `owner/name`.
       schema:
         type: string
       example: ada
@@ -1702,7 +1508,7 @@ components:
       name: name
       in: path
       required: true
-      description: The second half of the skill's handle, `owner/name`.
+      description: The name part of the skill's handle, `owner/name`.
       schema:
         type: string
       example: release-notes
@@ -1713,39 +1519,29 @@ components:
   # ---------------------------------------------------------------------------
   headers:
     RequestId:
-      description: Present on every response, including errors. Quote it in support requests.
+      description: This request's ID. Include it when you contact support.
       schema:
         type: string
     InvocationId:
-      description: |
-        The call this response is about. Present on every response that names
-        an invocation.
+      description: The call's ID.
       schema:
         type: string
     IdempotencyKey:
-      description: |
-        The `Idempotency-Key` the request sent, on every response that names
-        an invocation. Retry with it.
+      description: The `Idempotency-Key` you sent.
       schema:
         type: string
     RetryAfter:
-      description: |
-        Seconds to wait before asking again: between 5 and 30, from the
-        provider's estimate, or 30 without one.
+      description: Seconds to wait before you ask again, from 5 to 30.
       schema:
         type: integer
         minimum: 5
         maximum: 30
     Deprecation:
-      description: |
-        `@1793491200`: the endpoint was deprecated on 1 November 2026
-        (RFC 9745).
+      description: When the endpoint was deprecated, 1 November 2026.
       schema:
         type: string
     SuccessorLink:
-      description: |
-        `<https://api.usevaris.com/v1/invocations>; rel="successor-version"`:
-        the endpoint that replaces this one.
+      description: The endpoint that replaces this one.
       schema:
         type: string
 
@@ -1767,19 +1563,12 @@ components:
             properties:
               service_id:
                 type: string
-                description: The service to invoke.
+                description: The service's ID.
                 # Shows up in docs and in the "try it" playground.
                 example: var_serv_ydZfZ9gKKe1tQe
               input:
                 type: object
-                description: |
-                  Passed to the provider unchanged. Must validate against the
-                  service's `input_schema`. A malformed input fails the
-                  invocation without calling the provider and without
-                  creating a transaction. Leave it out for a service that
-                  takes no input: a missing input is treated as `{}`, and
-                  still has to pass the schema, so a service with required
-                  fields rejects it.
+                description: The service's input. It must match the service's `input_schema`. Leave it out if the service takes no input.
                 # Allows arbitrary keys. Without this, a strict validator
                 # rejects anything not listed under `properties`, and here
                 # the shape is defined by the service, not by Varis.
@@ -1816,10 +1605,8 @@ components:
     # a retry and a lookup can never disagree.
     InvocationInProgress:
       description: |
-        The call is still running. Retry with the same `Idempotency-Key`, or
-        call `GET /v1/invocations/{invocation_id}`, after `Retry-After`
-        seconds. Once the provider has accepted the call, the body also
-        carries what the provider last reported.
+        The call is still running. After `Retry-After` seconds, retry with the
+        same `Idempotency-Key`, or call `GET /v1/invocations/{invocation_id}`.
       headers:
         X-Varis-Request-Id:
           $ref: "#/components/headers/RequestId"
@@ -1848,14 +1635,11 @@ components:
             request_id: var_req_fc8e8702-6a7f-4f3f-9147-748936e5fee1
     InsufficientFunds:
       description: |
-        The owner's balance cannot cover this call. The response carries
-        the shortfall and a short-lived funding link already scoped to the
-        owner, so no re-authentication is needed. Retry with the same
-        idempotency key once the balance is topped up.
+        The balance can't cover the call. Top up at `funding_url`, and then retry
+        with the same `Idempotency-Key`.
 
-        On an owner's first paid call, the response also carries
-        `granted_credits`: Varis added a one-time $2 credit that covers
-        the call, so retry straight away.
+        On the owner's first paid call, Varis adds a one-time $2 credit, shown in
+        `granted_credits`. Retry right away.
       content:
         application/json:
           schema:
@@ -1893,11 +1677,8 @@ components:
                 request_id: var_req_fc8e8702-6a7f-4f3f-9147-748936e5fee1
     InvokeConflict:
       description: |
-        `conflict`: the idempotency key was already used for a different
-        service or a different input. Returning the other call's outcome
-        would hide a caller bug, so this is an error rather than a replay.
-
-        `service_not_invocable`: the service is disabled.
+        `conflict`: the `Idempotency-Key` was used with a different service or
+        input. `service_not_invocable`: the service is disabled.
       content:
         application/json:
           schema:
@@ -1917,10 +1698,9 @@ components:
                 request_id: var_req_fc8e8702-6a7f-4f3f-9147-748936e5fee1
     OutputBurnt:
       description: |
-        The call succeeded, and its output has been deleted. Varis keeps an
-        output for one hour after it's first returned, or 24 hours after the
-        call ends if it's never returned. `completed_at` says when the call
-        ran. To run it again, use a new idempotency key; that call is charged.
+        The call succeeded, but its output was deleted. Varis keeps an output for
+        1 hour after it's first returned, or 24 hours if it's never returned. To
+        run the call again, use a new `Idempotency-Key`. You're charged again.
       content:
         application/json:
           schema:
@@ -1938,9 +1718,7 @@ components:
             replayed: true
             completed_at: "2026-11-01T10:15:04.212Z"
     InvocationInternalError:
-      description: |
-        Something went wrong on Varis's side. If the message says you weren't
-        charged, Varis failed before it called the provider.
+      description: Something went wrong at Varis. The message says whether you were charged.
       content:
         application/json:
           schema:
@@ -1955,11 +1733,9 @@ components:
             invocation_id: var_invk_JQiIMAapCjpS4t
     ProviderFailed:
       description: |
-        The provider failed, and the agent isn't charged. `provider_error`:
-        it returned a non-2xx status, an output larger than 4 MB of JSON, or
-        stopped reporting on a call it accepted for 300 seconds.
-        `schema_violation`: it returned output that violates its own declared
-        schema. The provider's raw response is never forwarded.
+        The service failed, and you aren't charged. `provider_error`: it returned
+        an error or an output over 4 MB, or stopped reporting. `schema_violation`:
+        its output didn't match its schema.
       content:
         application/json:
           schema:
@@ -1999,11 +1775,7 @@ components:
                 request_id: var_req_fc8e8702-6a7f-4f3f-9147-748936e5fee1
                 invocation_id: var_invk_JQiIMAapCjpS4t
     ProviderTimedOut:
-      description: |
-        The provider didn't give its first answer within 30 seconds, or a
-        call it accepted didn't finish within 24 hours. The agent isn't
-        charged. A provider that timed out on its first answer may still have
-        finished the work.
+      description: The service didn't answer within 30 seconds, or didn't finish within 24 hours. You aren't charged.
       content:
         application/json:
           schema:
@@ -2038,7 +1810,7 @@ components:
     # places and the description should only be written once.
     RequestId:
       type: string
-      description: Unique to this request. Present on every response.
+      description: This request's ID.
       example: var_req_fc8e8702-6a7f-4f3f-9147-748936e5fee1
 
     # Extracted so the same closed list drives ServiceInput, ServiceUpdate and
@@ -2046,10 +1818,7 @@ components:
     # is safe, renaming one is not.
     ServiceType:
       type: string
-      description: |
-        What shape of thing this is, as opposed to what domain it is about.
-        Categories answer the domain question. A market data feed is
-        service_type `data` with categories finance, media, and politics.
+      description: The kind of service. Categories say what it's about.
       enum:
         - data
         - content
@@ -2067,9 +1836,7 @@ components:
     # renaming or removing one is not.
     ServiceCategory:
       type: string
-      description: |
-        What domain a service is about. Complements service_type, which says
-        what shape of thing it is.
+      description: What the service is about.
       enum:
         - accounting
         - advertising
@@ -2328,9 +2095,7 @@ components:
     ServiceStatus:
       type: string
       description: |
-        `draft` is not discoverable and not invocable. `published` is both.
-        `disabled` stops new invocations without removing the service from
-        anyone's transaction history.
+        `draft`: hidden, and can't be called. `published`: listed and callable. `disabled`: can't be called.
       enum: [draft, published, disabled]
 
     # The error envelope, shared by every failure response in the document.
@@ -2339,18 +2104,12 @@ components:
     ServiceMethod:
       type: string
       description: |
-        How Varis calls your `endpoint_url`. Agents always call Varis with
-        `POST /v1/invocations`; this is the request your endpoint receives.
+        How Varis calls your `endpoint_url`.
 
-        `GET` sends the validated input as a query string, in sorted key order,
-        with the key repeated for each array item, and no body. Numbers and
-        booleans arrive as strings. Only fields declared in `input_schema` are
-        sent, so its properties must be flat: strings, numbers, booleans,
-        literal unions, and arrays of those. A nested input is a 400 at publish.
-        Keep sensitive inputs in `POST` services, because query strings land in
-        access logs.
-
-        `POST` sends the validated input as a JSON body.
+        - `GET` sends the input as a query string. Numbers and booleans arrive as
+          strings. `input_schema` must be flat: strings, numbers, booleans, and
+          arrays of those.
+        - `POST` sends the input as a JSON body. Use it for sensitive input.
       enum: [GET, POST]
       default: GET
 
@@ -2364,9 +2123,7 @@ components:
           properties:
             code:
               type: string
-              description: |
-                Stable and machine-readable. Branch on this, never on
-                `message`.
+              description: A stable code. Branch on this, not on `message`.
               # This closed list becomes a union type in the SDK. Callers
               # switch on it exhaustively, so adding a member is a minor bump
               # and renaming one breaks every installed SDK.
@@ -2387,12 +2144,10 @@ components:
                 - internal_error
             message:
               type: string
-              description: Human-readable. Wording may change; do not parse it.
+              description: A readable message. It may change.
             details:
               type: array
-              description: |
-                Field-level detail, where the code carries any. `path` is a
-                JSON Pointer into the request body.
+              description: Field errors. `path` points into the request body.
               items:
                 type: object
                 properties:
@@ -2404,17 +2159,15 @@ components:
           $ref: "#/components/schemas/RequestId"
         invocation_id:
           type: string
-          description: Present when the error is about an invocation that exists.
+          description: The call's ID, when there is one.
         replayed:
           type: boolean
           enum: [true]
-          description: |
-            Present when the error repeats an earlier call's recorded outcome:
-            a same-key retry or a lookup.
+          description: Present when this repeats an earlier call's outcome.
         completed_at:
           type: string
           format: date-time
-          description: Present on `output_burnt`. When the call ran.
+          description: On `output_burnt`, when the call finished.
 
     # The 200 for an invocation. `output` is absent only when `message` says
     # why: the call succeeded before Varis kept outputs.
@@ -2434,7 +2187,7 @@ components:
           enum: [success]
         output:
           type: object
-          description: The provider's response, verbatim.
+          description: The service's output.
           additionalProperties: true
         completed_at:
           type: string
@@ -2442,15 +2195,10 @@ components:
         replayed:
           type: boolean
           enum: [true]
-          description: |
-            Present when the response repeats an earlier call's outcome: a
-            same-key retry or a lookup. `request_id` is then the original
-            call's.
+          description: Present on a retry or a lookup. `request_id` is the original call's.
         message:
           type: string
-          description: |
-            Present instead of `output` when Varis didn't keep the output, so
-            it can't be returned again. The call was charged once.
+          description: Present instead of `output` when the output can't be returned again.
 
     # The 202 for a call still running. The provider fields appear once the
     # provider has accepted the call, each null until the provider sets it.
@@ -2470,30 +2218,28 @@ components:
         replayed:
           type: boolean
           enum: [true]
-          description: Present on a same-key retry or a lookup.
+          description: Present on a retry or a lookup.
         progress_percent:
           type: [integer, "null"]
           minimum: 0
           maximum: 100
-          description: The provider's last reported progress.
+          description: The service's last reported progress.
         estimated_completion_at:
           type: [string, "null"]
           format: date-time
-          description: When the provider expects to finish.
+          description: When the service expects to finish.
         eta_in:
           type: [string, "null"]
-          description: |
-            The time left, in words, such as "about 12 minutes", or "past the
-            provider's estimate" once that time has gone by.
+          description: The time left, in words.
         provider_message:
           type: [string, "null"]
           maxLength: 160
-          description: The provider's last message about the call, in plain text.
+          description: The service's last message about the call.
         retry_after_seconds:
           type: integer
           minimum: 5
           maximum: 30
-          description: Seconds to wait before asking again. Matches `Retry-After`.
+          description: Seconds to wait. Matches `Retry-After`.
         instruction:
           type: string
           description: How to ask again, in words an agent can follow.
@@ -2516,10 +2262,7 @@ components:
     StartedNotification:
       type: object
       required: [status]
-      description: |
-        The call has started and will finish later. Sent before the provider
-        answers the call, it accepts the call. Sent later, it counts as
-        `running`.
+      description: The call started and will finish later. Send it before you answer the call to accept it.
       properties:
         status:
           type: string
@@ -2549,47 +2292,39 @@ components:
     CompletedNotification:
       type: object
       required: [status, result]
-      description: The call finished. Varis checks `result` and settles the call.
+      description: The call finished.
       properties:
         status:
           type: string
           enum: [completed]
         result:
-          description: |
-            The output, which must match the service's output schema and be
-            at most 4 MB of JSON.
+          description: The output. It must match the output schema and be 4 MB of JSON or less.
 
     FailedNotification:
       type: object
       required: [status]
-      description: The call failed. Varis refunds the agent.
+      description: The call failed. The agent isn't charged.
       properties:
         status:
           type: string
           enum: [failed]
         message:
           type: string
-          description: Recorded in Varis's logs. Agents never see it.
+          description: For Varis's logs. Agents don't see it.
         reason:
           type: string
           enum: [output_too_large]
-          description: |
-            Set when the result is larger than 4 MB of JSON, so the call fails
-            with `output_too_large` instead of `provider_error`.
+          description: Set to `output_too_large` when the result is over 4 MB of JSON.
 
     EtaSeconds:
       type: integer
       minimum: 0
       maximum: 86400
-      description: |
-        Seconds until the provider expects to finish. Varis shows agents the
-        time it works out from this.
+      description: Seconds until you expect to finish.
 
     ProviderMessage:
       type: string
-      description: |
-        A plain-text message about the call, shown to agents. Varis cuts it to
-        160 characters.
+      description: A short message for agents. Varis cuts it to 160 characters.
 
     # Every answer to a notification. `continue: false` means the call is over.
     NotificationAnswer:
@@ -2599,9 +2334,7 @@ components:
         continue:
           type: boolean
           description: |
-            `false` when the call is over: stop reporting on it, and don't send
-            its result. Varis doesn't stop your job, or signal it in any other
-            way.
+            `false` when the call is over. Stop reporting on it.
         error:
           type: object
           required: [code, message]
@@ -2629,7 +2362,7 @@ components:
                     type: string
             failure_reason:
               type: string
-              description: On a `410` or `413`, why the call failed.
+              description: On `410` or `413`, why the call failed.
               enum:
                 - provider_error
                 - timeout
@@ -2674,15 +2407,10 @@ components:
               # `format` is a hint. Most validators ignore it unless
               # configured; docs tools display it.
               format: uri
-              description: Short-lived, scoped to the owner.
+              description: A short-lived link to top up.
             granted_credits:
               type: integer
-              description: |
-                Present only on an owner's first paid call: Varis has added
-                its one-time free credit, which covers this call. Retry
-                straight away with the same idempotency key; `shortfall_credits`
-                is `0`. Absent when the call costs more than the credit, which
-                then goes to the owner's first top-up instead.
+              description: Present on the owner's first paid call, when the free credit covers it. Retry right away with the same `Idempotency-Key`.
               example: 20000
         request_id:
           $ref: "#/components/schemas/RequestId"
@@ -2703,12 +2431,7 @@ components:
         device_name:
           type: string
           minLength: 1
-          description: |
-            This machine's name, usually its hostname. Shown on the approval
-            page so the developer can tell their own machine from a sign-in
-            they did not start, and kept on the device token to list signed-in
-            machines. Surrounding whitespace is trimmed, and a name over 128
-            characters is truncated rather than rejected.
+          description: This machine's name, such as its hostname. Shown on the approval page.
           example: ada-macbook-pro
 
     DeviceCode:
@@ -2724,35 +2447,30 @@ components:
       properties:
         device_code:
           type: string
-          description: |
-            Secret. Send it to the token endpoint on every poll. Never show it
-            to the developer or log it.
+          description: Send this when you poll. Keep it secret.
           example: var_dc_8fK2mQ4pL7xR3nT8wY6zB1cD5eF0gH2jK4mN9pQr
         user_code:
           type: string
-          description: |
-            What the developer enters on the approval page. Eight characters
-            from RFC 8628's base-20 alphabet, with a dash for reading. Matching
-            ignores case and punctuation.
+          description: The code the developer enters on the approval page.
           pattern: "^[BCDFGHJKLMNPQRSTVWXZ]{4}-[BCDFGHJKLMNPQRSTVWXZ]{4}$"
           example: WDJB-MJHT
         verification_uri:
           type: string
           format: uri
-          description: The approval page. Print it with the user code.
+          description: The approval page.
           example: https://usevaris.com/a/authorisation/device
         verification_uri_complete:
           type: string
           format: uri
-          description: The approval page with the user code filled in. Open it in a browser when one is available.
+          description: The approval page with the code filled in.
           example: https://usevaris.com/a/authorisation/device?code=WDJB-MJHT
         expires_in:
           type: integer
-          description: Seconds until the device code and user code stop working.
+          description: Seconds until the codes expire.
           example: 600
         interval:
           type: integer
-          description: Seconds to wait between polls. Grows by 5 each time the token endpoint answers `slow_down`.
+          description: Seconds between polls. Grows by 5 after each `slow_down`.
           example: 5
         request_id:
           type: string
@@ -2764,19 +2482,14 @@ components:
       properties:
         access_token:
           type: string
-          description: |
-            The device token. Send it as `Authorization: Bearer` on management
-            requests. Store it outside the repository; the CLI keeps it in
-            `~/.config/varis/credentials.toml`.
+          description: The device token. Send it as a bearer token.
           example: var_dt_9fK2mQ4pL7xR3nT8wY6zB1cD5eF0gH2jK4mN8pLq
         token_type:
           type: string
           const: Bearer
         expires_in:
           type: integer
-          description: |
-            Seconds until the token expires if unused: 180 days. Every request
-            that uses it pushes the expiry forward.
+          description: Seconds until the token expires if unused. Each use resets it.
           example: 15552000
         request_id:
           type: string
@@ -2796,14 +2509,13 @@ components:
             - invalid_request
             - server_error
           description: |
-            `authorization_pending`: keep polling. `slow_down`: keep polling,
-            at the new `interval`. Anything else: stop.
+            `authorization_pending`: keep polling. `slow_down`: poll at the new `interval`. Anything else: stop.
         error_description:
           type: string
-          description: Plain language, safe to print to the developer.
+          description: A readable message.
         interval:
           type: integer
-          description: Seconds to wait before the next poll. Present on `authorization_pending` and `slow_down`.
+          description: Seconds before the next poll.
         request_id:
           type: string
 
@@ -2813,7 +2525,7 @@ components:
       properties:
         keys:
           type: array
-          description: Every key that may sign a request. Match on `kid`.
+          description: The keys that may sign a request.
           items:
             $ref: "#/components/schemas/SigningKey"
 
@@ -2823,7 +2535,7 @@ components:
       properties:
         kid:
           type: string
-          description: The key ID. A signed request names it in `X-Varis-Key-Id`.
+          description: The key ID, sent in `X-Varis-Key-Id`.
           example: k1
         alg:
           type: string
@@ -2832,10 +2544,10 @@ components:
         use:
           type: string
           enum: [sig]
-          description: What the key is for. Always `sig`, for verifying signatures.
+          description: Always `sig`.
         public_key_pem:
           type: string
-          description: The public key, as an SPKI PEM.
+          description: The public key, in SPKI PEM format.
           example: |
             -----BEGIN PUBLIC KEY-----
             MCowBQYDK2VwAyEAUveyTfJ/zen7AvAKxSG3Q0HZ+GGw6aLk5/pOI097FQE=
@@ -2847,7 +2559,7 @@ components:
       properties:
         id:
           type: string
-          description: Send this as `X-Varis-Owner-Identifier`, and store it in `varis.json` as `owner_id`.
+          description: Send this as `X-Varis-Owner-Identifier`.
           example: var_ownr_A7xK9mQ2pL4tRs
         name:
           type: string
@@ -2855,7 +2567,7 @@ components:
         role:
           type: string
           enum: [admin, member]
-          description: Your role in this owner.
+          description: Your role in the owner.
 
     MyAgent:
       type: object
@@ -2869,13 +2581,11 @@ components:
           example: Laptop
         client_name:
           type: [string, "null"]
-          description: The name the agent's app registered with, if it connected over OAuth.
+          description: The app the agent connected from, if it used OAuth.
           example: Claude Code
         skills_folder:
           type: string
-          description: |
-            Where the agent's app reads skills from, with `~` for the home
-            folder. `~/.agents/skills` when the app isn't known.
+          description: Where the agent's app reads skills. `~/.agents/skills` if the app isn't known.
           example: ~/.claude/skills
         created_at:
           type: string
@@ -2890,7 +2600,7 @@ components:
           example: var_skll_Rm4pW7cX1nBvQe
         handle:
           type: string
-          description: The owner's handle and the skill's name, as `owner/name`.
+          description: The skill's handle, `owner/name`.
           example: ada/release-notes
         name:
           type: string
@@ -2899,23 +2609,19 @@ components:
           type: string
         publisher:
           type: string
-          description: The publishing owner's name.
+          description: The publisher's name.
           example: Ada Lovelace
         price_usd:
           type: string
-          description: |
-            What installing the skill on one agent charges, in US dollars,
-            Varis's fee included.
+          description: The install price for one agent, in US dollars, with Varis's fee included.
           example: "1.0250"
         version:
           type: integer
-          description: The latest approved version, which an install receives.
+          description: The latest approved version.
           example: 2
         licence:
           type: string
-          description: |
-            The licence's SPDX identifier, `custom` for the creator's own
-            licence file, or `LicenseRef-Varis` for Varis's default.
+          description: An SPDX identifier, `custom`, or `LicenseRef-Varis`.
           example: MIT
         categories:
           type: array
@@ -2933,40 +2639,32 @@ components:
           type: string
           enum: [installed, updated, up_to_date, update_declined, update_unpaid]
           description: |
-            `installed`: new on this agent. `updated`: moved to a newer
-            version. `up_to_date`: already on the latest. `update_declined`
-            and `update_unpaid`: a paid update the owner's setting turned down,
-            or the balance or a spend limit couldn't cover; the agent keeps
-            its version, and `notices` says why.
+            `installed`, `updated`, or `up_to_date`. `update_declined` or `update_unpaid`: a paid update didn't go through, and `notices` says why.
         version:
           type: integer
-          description: The version the agent has now, which `bundle` holds.
+          description: The agent's version now.
           example: 2
         fingerprint:
           type: string
-          description: Identifies this agent's copy. It's written into the copy's `VARIS.md`.
+          description: Identifies this agent's copy. It's in the copy's `VARIS.md`.
           example: var_fgpt_P2sL8kQ4vN7xZa
         charged_usd:
           type: string
-          description: What this agent's install or update cost, in US dollars.
+          description: What this agent was charged, in US dollars.
           example: "1.0250"
         notices:
           type: array
-          description: Anything you should know, such as a paid update waiting for acceptance.
+          description: Messages to show the user.
           items:
             type: string
         funding_url:
           type: string
           format: uri
-          description: Present when a paid update couldn't be paid for. Top up there, then try again.
+          description: Present when a paid update couldn't be paid for. Top up, then try again.
         awaiting_acceptance:
           type: boolean
           enum: [true]
-          description: |
-            Present when a paid update was declined only because the request
-            didn't accept it, under the owner's **Agent decides** setting.
-            Send the request again with `accept_qualifying_update` set to
-            `true` to take it.
+          description: Present when a paid update needs your acceptance. Send the request again with `accept_qualifying_update` set to `true`.
         bundle:
           type: object
           required: [delivery, url, sha256, expires_at, folder, command]
@@ -2977,17 +2675,17 @@ components:
             url:
               type: string
               format: uri
-              description: A gzipped tar of the skill's folder. No credential needed.
+              description: The skill's folder, as a `.tar.gz` file. Needs no credential.
             sha256:
               type: string
-              description: The SHA-256 of the file at `url`, in hex.
+              description: The file's SHA-256, in hex.
             expires_at:
               type: string
               format: date-time
-              description: When `url` stops working, 10 minutes after it was made.
+              description: When `url` stops working.
             folder:
               type: string
-              description: The agent's skills folder, as in `GET /v1/me/agents`.
+              description: The agent's skills folder.
               example: ~/.claude/skills
             command:
               type: string
@@ -3007,9 +2705,7 @@ components:
       properties:
         slug:
           type: string
-          description: |
-            Unique within your ownership, and permanent. Republishing the same
-            slug updates that service; a new slug creates a second one.
+          description: The service's permanent ID, unique in your owner. Lowercase words joined by hyphens.
           # A regex constraint. Generators emit it as runtime validation.
           # This one allows lowercase words joined by single hyphens.
           pattern: "^[a-z0-9]+(-[a-z0-9]+)*$"
@@ -3021,33 +2717,20 @@ components:
           example: Weather with rainfall
         description:
           type: string
-          description: |
-            Required, and the highest-leverage field you write. An agent reads
-            it to decide whether to call you, and it is half the search index.
-            Name the capability and its inputs in plain words.
+          description: What the service does. Agents read it to choose a service, and search uses it.
           minLength: 20
           maxLength: 1024
           example: Returns current temperature, humidity, and rainfall in millimetres for any city.
         instructions:
           type: string
-          description: |
-            Optional. How an agent should use the service, when the input
-            fields alone don't say: another service to call first, or where a
-            value comes from. Agents read it with the description before
-            calling. Publishing is declarative, so omitting it, or sending an
-            empty string, removes any instructions already stored.
+          description: How to use the service, if the input fields don't make it clear. Leave it out to remove existing instructions.
           maxLength: 2000
           example: Call search-organisations first, and pass the organisation's id as organisation_id.
         service_type:
           $ref: "#/components/schemas/ServiceType"
         categories:
           type: array
-          description: |
-            Category slugs, at least one. A service with no categories is
-            undiscoverable, so an empty list is an error rather than "all".
-
-            Unlike service_type, these are a closed list the platform defines.
-            An unknown slug is a 400.
+          description: One or more category slugs.
           minItems: 1
           items:
             $ref: "#/components/schemas/ServiceCategory"
@@ -3055,74 +2738,42 @@ components:
         endpoint_url:
           type: string
           format: uri
-          description: |
-            Must be HTTPS and publicly reachable. Varis signs every request to
-            it with Ed25519. Verify with the public key at
-            `/.well-known/varis-signing-keys`.
-
-            A localhost address is rejected at publish time rather than failing
-            silently on every invocation.
-
-            No query string or fragment. For a `GET` service, the input becomes
-            the query string, so declare query values as `input_schema`
-            properties instead.
+          description: Your public HTTPS endpoint, with no query string or fragment. Varis signs each request. See `GET /.well-known/varis-signing-keys`.
           example: https://api.example.com/v1/weather
         method:
           allOf:
             - $ref: "#/components/schemas/ServiceMethod"
-          description: |
-            Defaults to `GET`. Publishing is declarative, so omitting it on a
-            republish sets `GET` even if the service was `POST`.
+          description: Defaults to `GET`, also on a republish.
           default: GET
         price_cents:
           type: integer
           minimum: 0
-          description: |
-            Your price per request, in US cents. An integer, as with every
-            financial API. Defaults to 0, which makes the service free. Agents
-            pay this plus the 2.5% platform fee, and you receive 90% of it.
-
-            Varis settles internally in credits at 100 credits per cent, which
-            is why the fee on a one cent call still reconciles exactly.
+          description: Your price per call, in US cents. Defaults to 0, which is free. Agents pay this plus a 2.5% fee.
           default: 0
           example: 3
         version:
           type: string
-          description: |
-            Recorded, not resolved. Invocations always hit the current
-            definition; there is no version selection in this release. The
-            field exists so published definitions carry one from the start.
+          description: A label for this definition. Calls always use the current definition.
           default: "1.0.0"
           example: "1.0.0"
         status:
           allOf:
             - $ref: "#/components/schemas/ServiceStatus"
-          description: Defaults to `published`. Send `draft` to register without going live.
+          description: Defaults to `published`. Send `draft` to keep the service hidden.
           default: published
         input_schema:
           type: object
-          description: |
-            JSON Schema, with a top-level `type`. Validated before the provider
-            is called, so a malformed input never reaches you and never costs
-            the caller anything.
-
-            For a `GET` service, a top-level `type` of `object` whose
-            properties are all flat. See `ServiceMethod`.
+          description: A JSON Schema for the input. For a `GET` service, a flat object.
           # The provider defines this shape, not Varis, so anything goes.
           additionalProperties: true
         output_schema:
           type: object
-          description: |
-            JSON Schema, with a top-level `type`. A response that violates it
-            fails the invocation and reverses the charge, so declare what you
-            actually return.
+          description: A JSON Schema for the output. Output that doesn't match fails the call, and the agent isn't charged.
           additionalProperties: true
 
     ServiceUpdate:
       type: object
-      description: |
-        Every field optional. Omitted fields are unchanged. `slug` is immutable
-        and cannot appear here.
+      description: Send only the fields to change. You can't change `slug`.
       # No `required` key at all, which is what makes this a PATCH shape.
       properties:
         name:
@@ -3134,13 +2785,14 @@ components:
           maxLength: 1024
         instructions:
           type: [string, "null"]
-          description: Omitted means unchanged. `null` or an empty string removes them.
+          description: |
+            `null` or an empty string removes them.
           maxLength: 2000
         service_type:
           $ref: "#/components/schemas/ServiceType"
         categories:
           type: array
-          description: Replaces the existing list wholesale, so a shorter list removes categories.
+          description: Replaces the whole list.
           minItems: 1
           items:
             $ref: "#/components/schemas/ServiceCategory"
@@ -3151,15 +2803,11 @@ components:
         method:
           allOf:
             - $ref: "#/components/schemas/ServiceMethod"
-          description: |
-            Omitted means unchanged. Switching to `GET` is a 400 when the
-            stored or submitted `input_schema` is not flat.
+          description: Switching to `GET` needs a flat `input_schema`.
         price_cents:
           type: integer
           minimum: 0
-          description: |
-            Your price, in US cents. Takes effect on the next invocation.
-            Agents pay this plus the 2.5% platform fee.
+          description: Your price per call, in US cents. Applies to the next call.
         version:
           type: string
         status:
@@ -3189,7 +2837,7 @@ components:
       properties:
         id:
           type: string
-          description: Pass this to `/v1/invocations`, not the slug.
+          description: Pass this as `service_id` to `POST /v1/invocations`.
           example: var_serv_ydZfZ9gKKe1tQe
         slug:
           type: string
@@ -3201,15 +2849,12 @@ components:
           type: string
         instructions:
           type: [string, "null"]
-          description: |
-            How to use the service, from its provider. Read it before
-            invoking: it may name another service to call first. `null` when
-            the provider gave none.
+          description: How to use the service. Read it before you call. `null` if there are none.
         service_type:
           $ref: "#/components/schemas/ServiceType"
         provider_name:
           type: string
-          description: The publishing owner's display name.
+          description: The publisher's name.
           example: National Geographic
         version:
           type: string
@@ -3232,13 +2877,13 @@ components:
           # Not in `required` above, precisely because it is conditional.
           # Discovery never returns it: a caller learns what a service does and
           # what it costs, never where it lives. Routing is the gateway's job.
-          description: Returned only to the service's own owner.
+          description: Only for the service's owner.
         method:
           allOf:
             - $ref: "#/components/schemas/ServiceMethod"
           # Conditional, like endpoint_url: agents always POST /v1/invocations, so
           # how the gateway reaches the provider is none of their business.
-          description: Returned only to the service's own owner.
+          description: Only for the service's owner.
         created_at:
           type: string
           # date-time means RFC 3339. Generators may emit `string` or `Date`
@@ -3249,9 +2894,7 @@ components:
           format: date-time
 
     ListedService:
-      description: |
-        A service as an agent sees it: in discovery, and from
-        `GET /v1/services/{service_id}` for anyone but its owner.
+      description: A service as agents see it.
       allOf:
         - $ref: "#/components/schemas/Service"
         - type: object
@@ -3262,16 +2905,11 @@ components:
               # A string, not a number: the charge can land between cents,
               # and a JSON number would invite float arithmetic on money.
               pattern: "^\\d+\\.(\\d{2}|\\d{4})$"
-              description: |
-                What one invocation charges, in US dollars, as an exact
-                decimal string: the service's price plus the 2.5% platform fee.
-                The invocation is charged exactly this. Two decimals, or four
-                when the charge falls between cents.
+              description: The charge per call, in US dollars, with Varis's fee included. Two decimals, or four.
               example: "0.0307"
 
     OwnedService:
-      description: |
-        A service as its owner publishes it, with the owner's own price.
+      description: A service as its owner sees it.
       allOf:
         - $ref: "#/components/schemas/Service"
         - type: object
@@ -3279,16 +2917,11 @@ components:
           properties:
             price_cents:
               type: integer
-              description: |
-                Your price per invocation, in US cents. Agents pay this plus
-                the 2.5% platform fee; you receive 90% of it.
+              description: Your price per call, in US cents.
               example: 3
 
     PublishedService:
-      description: |
-        An OwnedService, plus whether this publish actually changed anything.
-        The CLI prints created, updated, or unchanged from the status code and
-        this flag together.
+      description: The service, and whether this publish changed anything.
       allOf:
         - $ref: "#/components/schemas/OwnedService"
         - type: object
@@ -3297,6 +2930,4 @@ components:
             unchanged:
               type: boolean
               description: |
-                True when the submitted definition matched what was already
-                stored, in which case nothing was written and `updated_at` did
-                not move. Always false on a `201`.
+                `true` when nothing changed. Always `false` on `201`.

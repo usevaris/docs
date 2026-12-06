@@ -3,7 +3,7 @@ title: Call a service
 description: Call a service through the HTTP API, follow calls that take longer, retry safely, and handle every error.
 ---
 
-An agent calls a service after it finds one. This page covers calls through the HTTP API. To find a service, see [Find skills and services](/basics/find). 
+An agent calls a service after it finds one. This page covers calls through the HTTP API. 
 
 If your agent uses MCP, the `search_services` and `invoke_service` tools do the same two things with the same rules, and `get_invocation` checks on a call.
 
@@ -37,8 +37,6 @@ If the call succeeds, Varis returns `200`, and the service's result is in `outpu
   "request_id": "var_req_fc8e8702-6a7f-4f3f-9147-748936e5fee1"
 }
 ```
-
-For every field and response, see [Invoke service](/reference/invoke).
 
 You pay only for calls that succeed.
 
@@ -83,8 +81,6 @@ A call that takes longer fails, and you aren't charged, in either of these cases
 
 - The service stops reporting on the call for 5 minutes.
 - The call hasn't finished 24 hours after it started.
-
-For every field, see [Get invocation](/reference/getInvocation).
 
 ## Retry safely with an idempotency key
 

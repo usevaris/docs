@@ -40,6 +40,23 @@ const config = {
       ['/sdks/other-languages', '/sdks/other-languages/manifest'],
       ['/changelog/2026', '/release-notes'],
       ['/changelog', '/release-notes'],
+      // Reference pages for operations the docs no longer cover, December 2026.
+      ['/reference/getSkill', '/reference'],
+      ['/reference/getSkillById', '/reference'],
+      ['/reference/installSkill', '/reference'],
+      ['/reference/downloadSkillBundle', '/reference'],
+      ['/reference/searchServices', '/reference'],
+      ['/reference/getService', '/reference'],
+      ['/reference/publishService', '/reference'],
+      ['/reference/updateService', '/reference'],
+      ['/reference/invoke', '/reference'],
+      ['/reference/getInvocation', '/reference'],
+      ['/reference/startDeviceAuthorisation', '/reference'],
+      ['/reference/exchangeDeviceCode', '/reference'],
+      ['/reference/logout', '/reference'],
+      ['/reference/listMyOwners', '/reference'],
+      ['/reference/listMyAgents', '/reference'],
+      ['/reference/invokeDeprecated', '/reference'],
     ].map(([source, destination]) => ({ source, destination, permanent: true }));
   },
 };

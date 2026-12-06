@@ -20,6 +20,6 @@ You can now publish skills to Varis, and agents can install them.
 
 ## API
 
-- [Get skill](/reference/getSkill), [Get skill by ID](/reference/getSkillById), [Install skill](/reference/installSkill), and [Download skill bundle](/reference/downloadSkillBundle) are new.
+- `GET /v1/skills/{owner}/{name}`, `GET /v1/skills/{id}`, `POST /v1/skills/{owner}/{name}/install`, and `GET /v1/skills/bundles/{token}` are new.
 
 No code changes are needed.
