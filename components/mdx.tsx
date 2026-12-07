@@ -14,17 +14,18 @@ import {
 } from 'fumadocs-ui/components/codeblock';
 import type { MDXComponents } from 'mdx/types';
 
-// A callout's border and background take the colour of its icon, which
-// Fumadocs sets per type as --callout-color: blue for info, amber for
-// warning, red for error. The title is semi-bold, with a little extra
-// space before the text, and the text is at full strength, not muted.
+// A callout has no border: the bar at its left, and a faint tint of its
+// icon's colour, set it apart. Fumadocs sets the colour per type as
+// --callout-color: blue for info, amber for warning, red for error. The
+// title has a little extra space before the text, and the text is at full
+// strength, not muted.
 function Callout({ className, title, children, ...props }: ComponentProps<typeof BaseCallout>) {
   return (
     <CalloutContainer
-      className={`border-(color:--callout-color)/40 bg-(color:--callout-color)/5 dark:bg-(color:--callout-color)/10 ${className ?? ''}`}
+      className={`border-0 bg-(color:--callout-color)/5 dark:bg-(color:--callout-color)/10 ${className ?? ''}`}
       {...props}
     >
-      {title && <CalloutTitle className="mb-1! font-semibold">{title}</CalloutTitle>}
+      {title && <CalloutTitle className="mb-1! font-medium">{title}</CalloutTitle>}
       <CalloutDescription className="text-fd-card-foreground">{children}</CalloutDescription>
     </CalloutContainer>
   );
@@ -33,7 +34,7 @@ function Callout({ className, title, children, ...props }: ComponentProps<typeof
 // Tabbed code blocks share the code background (--code-bg in
 // app/global.css) with single ones.
 function CodeBlockTabs(props: ComponentProps<typeof BaseCodeBlockTabs>) {
-  return <BaseCodeBlockTabs {...props} className="bg-(--code-bg)" />;
+  return <BaseCodeBlockTabs {...props} className="border-0 bg-(--code-bg)" />;
 }
 
 // Fumadocs' underlined tabs, in small, heavy type, with the tabs that
@@ -47,14 +48,15 @@ function CodeBlockTabsTrigger(props: ComponentProps<typeof BaseCodeBlockTabsTrig
   );
 }
 
-// Tabs belong to the page: the tab bar keeps Fumadocs' background, as its
-// own bordered strip, and each tab's content sits below it on the page,
-// unframed. A tab holding only a code block shows it as a normal block.
+// Tabs belong to the page: the tab bar is a shaded strip with no border,
+// as dark as a table's head row, and each tab's content sits below it on
+// the page, unframed. A tab holding only a code block shows it as a normal
+// block.
 function Tabs(props: ComponentProps<typeof BaseTabs>) {
   return (
     <BaseTabs
       {...props}
-      className="overflow-visible rounded-none border-0 bg-transparent [&>[role=tablist]]:border [&>[role=tablist]]:bg-fd-secondary"
+      className="overflow-visible rounded-none border-0 bg-transparent [&>[role=tablist]]:bg-(--shade-strong)"
     />
   );
 }
@@ -85,11 +87,29 @@ export function Link({ href, children, ...props }: ComponentProps<typeof BaseLin
   );
 }
 
+// A list of category slugs, drawn like the allowed values of an enum on an
+// API reference page: small bordered code chips that wrap.
+function CategoryList({ items }: { items: string[] }) {
+  return (
+    <div className="not-prose my-4 flex flex-wrap gap-1.5 text-xs">
+      {items.map((item) => (
+        <code
+          key={item}
+          className="rounded-md border bg-fd-secondary px-1.5 py-0.5 text-xs text-fd-secondary-foreground"
+        >
+          {item}
+        </code>
+      ))}
+    </div>
+  );
+}
+
 export function getMDXComponents(components?: MDXComponents) {
   return {
     ...defaultMdxComponents,
     a: Link,
     Callout,
+    CategoryList,
     CodeBlockTabs,
     CodeBlockTabsTrigger,
     Tabs,

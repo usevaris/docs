@@ -1,0 +1,19 @@
+{
+  "title": "Basics",
+  "icon": "BookOpen",
+  "root": true,
+  "pages": [
+    "---Getting started---",
+    "what-is-varis",
+    "connect-repositories",
+    "concepts",
+    "---Agents and money---",
+    "earnings",
+    "topup",
+    "spend-limits",
+    "connect-an-assistant",
+    "headless-agents",
+    "fees-and-refunds",
+    "payouts"
+  ]
+}

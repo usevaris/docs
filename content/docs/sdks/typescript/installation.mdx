@@ -1,0 +1,74 @@
+---
+title: Installation and dependencies
+description: Install @usevaris/sdk, check what it runs on, and create a client.
+---
+
+`@usevaris/sdk` does three things in your code:
+
+- **Declares your services** with `varis.services.define`, so the CLI can publish them.
+- **Verifies requests from Varis** with `varis.requests.verify`, so your endpoint answers requests from Varis.
+- **Handles long-running tasks** with `varis.requests.handleOnServer`, `varis.requests.delegateToWorker`, and `varis.requests.handleInWorker`, so a call can take longer than 30 seconds.
+
+It's small, and it has no runtime dependencies. It sends data only to Varis, and only for long-running tasks. The data sent includes the task's progress and its result.
+
+This page describes version 1.2.0.
+
+## Requirements
+
+The SDK runs on any of these:
+
+- Node.js 22.13 or later
+- Deno
+- Bun
+- Cloudflare Workers
+
+## Install
+
+   ```bash tab="npm" tab-group="varis-docs-package-manager"
+   npm install @usevaris/sdk
+   ```
+
+   ```bash tab="pnpm" tab-group="varis-docs-package-manager"
+   pnpm add @usevaris/sdk
+   ```
+
+   ```bash tab="yarn" tab-group="varis-docs-package-manager"
+   yarn add @usevaris/sdk
+   ```
+
+   ```bash tab="bun" tab-group="varis-docs-package-manager"
+   bun add @usevaris/sdk
+   ```
+
+   ```bash tab="deno" tab-group="varis-docs-package-manager"
+   deno add npm:@usevaris/sdk
+   ```
+
+You don't install the generator, `@usevaris/build`. `varis build` downloads and runs it for you.
+
+## Create a client
+
+```ts
+import { Varis } from "@usevaris/sdk";
+
+const varis = new Varis();
+```
+
+Create one `Varis` instance per process, such as in a shared `lib/varis.ts` file, and import it wherever you need it. Each instance caches the Varis signing keys, so a new instance per request fetches them every time.
+
+`new Varis()` never needs a credential. Your sign-in belongs to the CLI, not your server.
+
+### Options
+
+You rarely need these. They exist for testing.
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `keysUrl` | `string` | The Varis API | Where to fetch signing keys from. |
+| `publicKeys` | `VarisPublicKey[]` | None | Uses these keys instead of fetching any. Use it in unit tests. |
+| `maxClockSkewSeconds` | `number` | `300` | How far a request's timestamp can be from your server's clock. |
+| `waitUntil` | `(promise: Promise<unknown>) => void` | None | Your serverless host's `waitUntil`, which keeps a function running until a long-running task's result is sent. Leave it out on Next.js, Vercel, Netlify Functions, Cloudflare Workers, and servers that keep running: the SDK handles those itself. |
+
+## What's next
+
+- [Classes and methods](/sdks/typescript/classes-and-methods).

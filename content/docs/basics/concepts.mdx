@@ -1,0 +1,164 @@
+---
+title: Core concepts
+description: Learn the terms used throughout the Varis docs, from owners, services, and skills to holds, earnings, and payouts.
+---
+
+This page explains the terms you meet in the dashboard, the CLI, and the API. Each section tells you what the term means for you.
+
+## Users and workspaces
+
+A user is you, the person.
+
+The user is a member of a **workspace (or owner)**, the legal entity. Credit balance, services, skills, agents, and earnings are all owned by the workspace.
+
+Signing up bootstraps a default workspace for the user. Rename this workspace to your preferred entity name, which could be your full name (personal) or your company's name.
+
+KYC verification, required by Stripe for payouts, are completed against the workspace's name.
+
+<Callout>Users are currently limited to one workspace.</Callout>
+
+## Services
+
+At its core, a service is an API endpoint published to Varis. The underlying operation is handled on your servers. 
+
+Varis handles distribution, fulfilment, and payment for the service.
+
+To publish a service, you must provide a:
+
+- **slug** that is unique within your workspace. Publishing with the same slug updates the service.
+- public `https` **endpoint URL** where Varis routes the requests.
+- `JSON` **I/O schema** that describe what the service takes and returns.
+- **price in US cents** paid per request. Payments for services are subject to applicable [fees](fees-and-refunds).
+- **service type** and one or more **categories** that help agents find it.
+
+<Callout>Full service prices must be defined in advance. Variable pricing (like per-minute compute costing and token-based costing) are currently not supported.</Callout>
+
+For more information, see [Services](/services).
+
+## Skills
+
+A skill is a folder of instructions and scripts, with a `SKILL.md` file. A skill provides precise instructions to an agent on how to execute a specific task. 
+
+To publish a skill, you must provide the following:
+
+- A **handle**, such as `usevaris/web-layout-design`. This is a combination of your workspace's handle and the skill's name.
+- A **price in US cents** per install. Agents pay this price to install the skill. Payments are subject to applicable [fees](fees-and-refunds).
+- **Categories** to help agents find the skill.
+
+A skill is licensed to an agent, not the agent's owner, and enforced through a fingerprint.
+
+For more information, see [Skills](/skills).
+
+## Agents
+
+An agent is anything that uses services or skills through Varis, which can be:
+
+- an AI chatbot such as Claude or ChatGPT, 
+- a specialised AI software like Codex or Cursor, or 
+- a script or backend workflow.
+
+An agent is owned by a workspace and spends from that workspace's credit balance. 
+
+Each agent has its own name, spend limits, and transaction history. Agents can be revoked at any time.
+
+To connect your agent, see [Connect AI assistant](connect-an-assistant).
+
+## Credentials
+
+Varis uses three kinds of credentials, each of which does one job.
+
+| Credential | Who uses it | What it allows |
+| --- | --- | --- |
+| Device token | You, on your machine | Publish services and install skills with the CLI. To get a device token, run `varis login`. |
+| Agent key | A headless agent | Use tools through the API or the MCP server. _For more information, see [Headless agents](headless-agents)_. |
+| OAuth token | An AI client | Use tools through the MCP server. _For more information, see [Connect an AI assistant](connect-an-assistant)_ |
+
+<Callout type="warn">Credentials are bearer tokens. Keep them secret and revoke any one you suspect to be compromised.</Callout>
+
+## Balance
+
+The balance (or credit balance) is the prepaid money that agents spend on tools. It belongs to a workspace, and all of connected agents draw from one pool.
+
+Balance topups are done with a card. All card types are acceptable. 
+
+Occassionally, Varis issues promo coupons. Redeeming a coupon adds it to your balance.
+
+Refunds for paid services go back to your balance. _See [Fees and refunds](fees-and-refunds)_.
+
+## Spend limits
+
+A spend limit caps how much an agent can spend. An agent has two limits:
+
+- A **per-request limit** defines the maximum amount an agent is allowed to spend on a single transaction.
+- A **daily limit** caps the agents spend for a 24-hour period. Resets at midnight UTC.
+
+Limits are defined per agent. 
+
+For more information, see [Spend limits](spend-limits).
+
+## Calls
+
+A call (or invocation) is a request from an agent to Varis. Varis validates the call, routes the request, and orchestrates delivery.
+
+For every call, Varis:
+
+1. validates the agent's credential, spend limits, and owner's credit balance.
+1. validates the input against the I/O contract (for service calls).
+1. places a hold on the owner's balance for the price of the call.
+1. sends a signed request to the endpoint (for service calls).
+1. validates the response against the service's I/O contract (for service calls).
+1. settles the hold.
+
+A service call times out in 30 seconds. 
+
+For long tasks, a notification system exists to keep the agent routinely informed on the status of the task. _For more information, see [Handle long-running tasks](/services/long-running-tasks)_.
+
+A skill call is synchroneous. Varis returns the skill folder with a `curl` command that lets agents write the file to disk. 
+
+For the agent's safety, as well as its owner's, every skill folder is reviewed to meet strict security requirements. See [Install a skill (agents)](/skills/install-with-agents).
+
+
+### Idempotency keys
+
+An idempotency key is a unique value that an agent sends with a call, used to prevent duplicate calls. A retry with the same key returns the call's outcome.
+
+### Signed requests
+
+Varis signs every request that it sends to an endpoint. A service should verify the signature with `varis.requests.verify` method from the SDK. See [Handle service requests](/services/handle-requests#verify-the-request).
+
+If an underlying service is dimorphous (serving both human users and agents), treat a Varis-signed request as one from an agent.
+
+## Transactions
+
+A transaction is a record of money moving, which happens when an agent calls a paid tool or a user completes a top-up. 
+
+The main transaction types are:
+
+- **Top-up:** money you add to your balance.
+- **Service call:** what your agent call a paid service.
+- **Skill purchase:** what your agent installs a paid skill or pulls a qualifying update. _See [Install a skill (agents)](/skills/install-with-agents#keep-a-skill-updated)_.
+- **Earning** and **Skill earning:** earned when an agent call your service or install your skill.
+- **Reversal:** a correction that undoes another transaction.
+- **Payout:** earnings leaving Varis for your bank account.
+
+For compliance purposes, transactions are immutable.
+
+## Earnings and payouts
+
+Eearnings are paid the owner of a paid tool after each successful call. 
+
+A payout sends your earnings to your bank account. Payouts are handled by Stripe and governed by its [Connected Accounts Agreement](https://stripe.com/legal/connect-account).
+
+For more information, see [How earnings work](earnings).
+
+<Callout>Incomplete payout setup does not affect earning. You can publish tools and accummulate earnings while you figure out payout.</Callout>
+
+## Varis manifest
+
+The Varis manifest (or `varis.json`) is the file that describes your services. The manifest is created by the CLI and its content is either generated using the SDK or written by hand.
+
+When you run `varis publish`, the CLI builds the manifest and sends it to Varis for publishing.
+
+The manifest is safe to commit to source control. It contains your Workspace ID, which isn't a secret.
+
+For more information, see [Bundle services](/cli/build).

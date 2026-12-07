@@ -1,0 +1,13 @@
+{
+  "title": "Skills",
+  "icon": "Sparkles",
+  "root": true,
+  "pages": [
+    "index",
+    "publish",
+    "manage",
+    "install-with-agents",
+    "install-with-cli",
+    "pricing"
+  ]
+}

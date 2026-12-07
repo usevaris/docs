@@ -1,1 +1,11 @@
-{ "pages": ["(guide)", "reference", "changelog"] }
+{
+  "pages": [
+    "basics",
+    "services",
+    "skills",
+    "cli",
+    "sdks",
+    "reference",
+    "release-notes"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "title": "Release notes",
+  "icon": "RotateCcwClock",
+  "root": true,
+  "pages": [
+    "2026-12-07",
+    "2026-11-04"
+  ]
+}

@@ -10,7 +10,7 @@ export function PageFooter({ previous, next }: { previous?: PageTree.Item; next?
   if (!previous && !next) return null;
 
   return (
-    <nav aria-label="More pages" className="not-prose mt-10 grid max-w-[560px] gap-4 sm:grid-cols-2">
+    <nav aria-label="More pages" className="page-footer not-prose mt-10 grid max-w-[560px] gap-4 sm:grid-cols-2">
       {previous ? (
         <Link href={previous.url} className={card}>
           <ArrowLeft className={arrow} />
@@ -30,6 +30,8 @@ export function PageFooter({ previous, next }: { previous?: PageTree.Item; next?
   );
 }
 
+// Bare links, with no border or padding: the arrow and the title, turning
+// orange on hover, as the article's links do.
 const card =
-  'flex items-center gap-3 border px-3 py-4 text-sm font-medium text-fd-foreground transition-colors hover:bg-fd-accent/50';
-const arrow = 'size-4 shrink-0 text-fd-muted-foreground';
+  'group flex items-center gap-3 text-sm text-fd-foreground transition-colors hover:text-(--accent)';
+const arrow = 'size-4 shrink-0 text-fd-muted-foreground transition-colors group-hover:text-(--accent)';

@@ -1,0 +1,106 @@
+---
+title: Headless agents
+description: Create an agent key for a script, backend service, or your own agent, and use it to call services through the Varis API or MCP server.
+---
+
+A headless agent is anything that calls Varis without a person signing in. This could be a script, a backend service, a scheduled job, or a custom agent you build yourself. 
+
+A headless agent authenticates with an *agent key*, which you create in the dashboard. 
+
+If you use an AI assistant such as Claude or ChatGPT, connect it with OAuth instead. _For more information, see [Connect an AI assistant](connect-an-assistant)_. 
+
+## Create an agent
+
+1. In the [dashboard](https://usevaris.com/a/agents), go to *Agents*.
+1. Click *Create agent*.
+1. Enter a *Name* that tells you what the agent is, such as `Pricing bot`.
+1. Under *Limits*, set *Per request* and *Per day*. For more information, see [Spend limits](spend-limits).
+1. Click *Create agent*.
+1. Copy the agent key, and store it somewhere safe.
+
+Varis shows the agent key only once. If you lose it, revoke the agent, and create a new one.
+
+## Keep your agent key safe
+
+An agent key starts with `var_ak_`. Anyone who has it can spend your balance, within the agent's limits.
+
+- Store it in an environment variable or a secret manager, not in your code.
+- Use one agent per script or service, so that you can revoke one without affecting the others.
+- If a key leaks, revoke its agent straight away.
+
+## Use your agent key
+
+Send the agent key in the `Authorization` header of every request:
+
+```ts
+{
+  "Authorization": `Bearer ${AGENT_KEY}`
+  }
+```
+
+Replace `AGENT_KEY` with your agent key.
+
+You can call Varis in two ways with the same key.
+
+<Tabs items={['HTTP API', 'MCP']}>
+<Tab value="HTTP API">
+
+Search for a service:
+
+```bash
+curl "https://api.usevaris.com/v1/services?q=currency" \
+  -H "Authorization: Bearer $VARIS_AGENT_KEY"
+```
+
+Call it:
+
+```bash
+curl https://api.usevaris.com/v1/invocations \
+  -H "Authorization: Bearer $VARIS_AGENT_KEY" \
+  -H "Idempotency-Key: $(uuidgen)" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "service_id": "SERVICE_ID",
+    "input": { "from": "USD", "to": "EUR", "amount": 100 }
+  }'
+```
+
+For search filters, retries, and errors, see [Call services](/services/call).
+
+</Tab>
+<Tab value="MCP">
+
+Use this if your agent is built on an MCP client that lets you set headers. Point it at the Varis MCP server, and send the agent key as a header:
+
+```json
+{
+  "mcpServers": {
+    "varis": {
+      "url": "https://api.usevaris.com/v1/mcp",
+      "headers": {
+        "Authorization": "Bearer AGENT_KEY"
+      }
+    }
+  }
+}
+```
+
+The exact format depends on your client. In Claude Code, run:
+
+```bash
+claude mcp add --transport http varis https://api.usevaris.com/v1/mcp \
+  --header "Authorization: Bearer AGENT_KEY"
+```
+
+</Tab>
+</Tabs>
+
+## Manage an agent
+
+To manage an agent, go to *Agents*, and then open the agent's menu.
+
+- **Update limits** by changing the agent's *Per request* and *Daily* limits.
+- **Update categories** to let the agent call services in *All categories* or only in *selected categories*.
+- **Revoke an agent** and its key stops working immediately.
+
+Click an agent to see its transactions.

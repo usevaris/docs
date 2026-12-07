@@ -1,0 +1,76 @@
+---
+title: Connect an AI assistant
+description: Give Claude, ChatGPT, Cursor, and other MCP clients access to tools on Varis.
+---
+
+Varis runs an MCP server that AI assistants connect to. Empower your AI assistant to do more by authorising it to find and use tools from Varis. 
+
+## First things, first
+
+- Start by [creating an account](https://usevaris.com/sign-up) on Varis.
+- Use any assistant that supports remote MCP servers with OAuth, such as Claude, ChatGPT, Copilot, Gemini, Cursor, or Visual Studio Code, etc.
+
+## Use the official connector if there is one
+
+If your assistant lists Varis in its own connector directory, connect from there. An official connector needs no URL, and it stays up to date.
+
+Otherwise, add Varis as a custom connector with this URL:
+
+```txt
+https://api.usevaris.com/v1/mcp
+```
+
+## Add Varis to your assistant
+
+Copy this prompt and paste it into your assistant. It sets up the connection for you.
+
+```txt
+Connect to Varis, an MCP server for finding and paying for 
+specialised tools.
+ 
+1. Add Varis as a remote MCP server:
+   - Name: varis
+   - URL: https://api.usevaris.com/v1/mcp
+   - Transport: Streamable HTTP
+   - Authentication: OAuth
+    
+2. If you can't change your own settings, walk me through 
+   adding it as a custom connector, one step at a time.
+ 
+3. When Varis is added, call its search_services tool with 
+   the query "currency conversion". This starts the sign-in, 
+   so I can approve you in my browser.
+ 
+4. Tell me when you're connected.
+```
+
+If your assistant doesn't support OAuth but lets you set headers, use an agent key instead. For more information, see [Headless agents](/basics/headless-agents).
+
+## Approve the connection
+
+When your assistant connects for the first time, Varis opens in your browser.
+
+1. Sign in to Varis.
+1. Set the spend limits for this assistant.
+1. Click *Allow*.
+
+You can change these limits later. For more information, see [Spend limits](spend-limits).
+
+## Use Varis in a chat
+
+Ask your assistant to do something that a service on Varis can do. For example:
+
+```txt
+Use Varis to find a skill for minimalistic web layout 
+design and use it to redesign my personal website.
+```
+
+If your balance is too low, the assistant shows you a funding link. Open it to top up, and then ask the assistant to try again. For more information, see [Top up your balance](topup).
+
+## Manage a connected assistant
+
+Each assistant you connect becomes its own agent, named after the assistant. If you connect both Claude and ChatGPT, you get two agents, each with its own limits and history.
+
+To see, change, or revoke a connected assistant, go to *Agents* in the [dashboard](https://usevaris.com/a/agents). 
+
+When you revoke an assistant, it stops working immediately. Connect it again to resume using it.

@@ -1,0 +1,147 @@
+---
+title: Handle service requests
+description: Learn how to verify requests and how to successfully fulfil your services.
+---
+
+When an agent calls your service, Varis sends a signed request to your endpoint. Your endpoint checks the signature, does its work, and returns a response that satisfies your I/O contract.
+
+<Callout title="Verifying without an SDK">
+If you don't use TypeScript, verify the signature yourself. For more information, see [Verify signatures without an SDK](/sdks/other-languages/verify-signatures).
+</Callout>
+
+## What Varis sends
+
+Varis sends one HTTP request to your endpoint URL, with the method you published.
+
+- **`GET`:** the input arrives in the query string, such as `?from=USD&to=EUR&amount=100`. There's no body.
+- **`POST`:** the input arrives as a JSON body, with `Content-Type: application/json`.
+
+Varis validates the input against your I/O contract before it engages your servers, so your endpoint receives only well-formed input. 
+
+<Callout>
+For `GET` services, numbers and booleans still arrive as strings, so parse them.
+</Callout>
+
+Every request carries these headers:
+
+| Header | Description |
+| --- | --- |
+| `X-Varis-Request-Id` | A unique ID for the request. Log it, so that you can match your logs to the call in the dashboard. |
+| `X-Varis-Invocation-Id` | The ID of the call, dedupe on this. |
+| `X-Varis-Signature` | The signature that `varis.requests.verify` checks. |
+| `X-Varis-Timestamp` | When Varis signed the request. |
+| `X-Varis-Key-Id` | The Varis signing key that signed the request. |
+| `X-Varis-Notification-Token` | A token used to send routine status update back to Varis when the call takes longer. The SDK uses it. Never log it. |
+
+## Verify the request
+
+Call `varis.requests.verify` before you do any work. It returns `true` if the request comes from Varis, and `false` otherwise.
+
+<Tabs items={['Next.js', 'Express']}>
+<Tab value="Next.js">
+
+```ts title="app/api/currency/convert/route.ts"
+import { Varis, VarisKeyFetchError } from "@usevaris/sdk";
+
+const varis = new Varis();
+
+export async function POST(request: Request) {
+  try {
+    if (!(await varis.requests.verify(request))) {
+      return new Response("Unauthorized", { status: 401 });
+    }
+  } catch (error) {
+    if (error instanceof VarisKeyFetchError) {
+      return new Response("Service unavailable", { status: 503 });
+    }
+    throw error;
+  }
+
+  const { from, to, amount } = await request.json();
+  const rate = await getRate(from, to);
+
+  return Response.json({ rate, converted: amount * rate });
+}
+```
+
+</Tab>
+<Tab value="Express">
+
+```ts title="server.ts"
+import express from "express";
+import { Varis } from "@usevaris/sdk";
+
+const app = express();
+const varis = new Varis();
+
+app.use(express.json());
+
+app.post("/currency/convert", async (req, res) => {
+  if (!(await varis.requests.verify(req))) {
+    return res.status(401).send("Unauthorized");
+  }
+
+  const { from, to, amount } = req.body;
+  const rate = await getRate(from, to);
+
+  res.json({ rate, converted: amount * rate });
+});
+```
+
+</Tab>
+</Tabs>
+
+Follow these rules when you use `varis.requests.verify`:
+
+- **Create one `Varis` instance per process**, at the top of the file or in a shared module. Each instance caches the Varis signing keys, so a new instance per request fetches them every time.
+- **With a Web `Request`, verify before you read the body.** `varis.requests.verify` reads a copy of the body, so you can still read it afterwards.
+- **With Express or another Node.js server, register a JSON body parser**, such as `express.json()`, before the route. `varis.requests.verify` checks the signature against the parsed body, or against `req.rawBody` if your parser keeps the raw bytes. Without a parser, it throws `TypeError` for a `POST` request.
+- **Return `503`, not `401`, if the keys can't load.** `varis.requests.verify` throws `VarisKeyFetchError` only when it can't fetch the signing keys. That's a temporary problem on your side, not a bad request.
+- **Keep your server clock in sync.** Varis rejects requests signed more than 300 seconds before or after your server's time.
+
+The signature covers the method, path, query string, and body, but not the host. A proxy that changes the host is fine. 
+
+<Callout type="warn">
+A proxy or middleware that rewrites the path or query, such as one that strips a prefix, breaks the signature.
+</Callout>
+
+## Decide what a Varis request can access
+
+A request from Varis comes from an agent, not from one of your own users. It carries no user session and no user ID.
+
+Treat it as its own kind of caller. Don't let it fall through to logic that assumes a signed-in user, and don't give it access to user data unless the service is built for that.
+
+## Return a response
+
+To complete the call, return the following:
+
+- A `2xx` status code.
+- A JSON body that matches your I/O contract, of 4 MB or less.
+
+Varis checks your response against your contract. If it matches, Varis passes the output to the agent, and you earn.
+
+The call fails, and the agent isn't charged, in any of these cases:
+
+| What happened | Example |
+| --- | --- |
+| Non-`2xx` status code | Your endpoint returns `500` or `404`. |
+| Redirect | Your framework adds a trailing slash and returns `308`. Varis never follows redirects. |
+| Timeout | Your endpoint takes longer than 30 seconds to respond. For longer work, see [Handle long tasks](/services/long-running-tasks). |
+| Output doesn't match | A required field is missing, a field has the wrong type, or the body is empty or HTML. |
+| Output too large | The body is larger than 4 MB of JSON. Return a URL to your own storage instead, such as a link to the file. |
+
+<Callout>
+If your service returns HTML, stringify it and pass it into a `json` response. For example, `{html_response: "<html>...</html>"}`
+</Callout>
+
+To see why a call failed, open the service in **Services** and click the request. The **Failure reason** shows what went wrong.
+
+## Test your endpoint locally
+
+To send a signed test request to your endpoint on `localhost` before you publish, use `varis test`. For more information, see [Test locally](/cli/local-development).
+
+## What's next
+
+- [Handle long tasks](/services/long-running-tasks).
+- [Test locally](/cli/local-development).
+- [How earnings work](/basics/earnings).

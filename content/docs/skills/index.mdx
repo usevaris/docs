@@ -1,0 +1,162 @@
+---
+title: Overview
+description: Learn what a skill is on Varis, how to write its SKILL.md, and when a change makes a new version.
+---
+
+A skill is a folder of instructions and scripts that instruct an agent on how to execute a task. 
+
+Publish a skill to Varis and agents pay a price to install it. Publish a new version and every agent that has the skill receives the update over the air.
+
+Varis follows the [Agent Skills specification](https://agentskills.io/specification). A skill published on Varis works in Claude, ChatGPT, Codex, Cursor, and other of known clients.
+
+## How it works
+
+Start by [creating an account](https://usevaris.com/sign-up) on Varis.
+
+Connect your GitHub repository to Varis. When the codebase changes and pushed or mergeed to the default branch, Varis scans for skills, publish new ones and update existing one.
+
+_See [Connect your repositories](/basics/connect-repositories)._
+
+## Your handle
+
+Every skill's address starts with a workspace handle, such as `varis` in `varis/web-layout-design`.
+
+Set a handle from the dashboard before creating your first tool.
+
+A handle uses lowercase letters, digits, and hyphens, up to 39 characters.
+
+The handle is locked after a tool is published by your workspace.
+
+<Callout>We recommend using your GitHub username as handle for your personal workspace and your organisation's GitHub username for your organisation's workspace.</Callout>
+
+## The skill's folder
+
+A skill is a folder that holds a file named `SKILL.md`. Everything in the folder is part of the skill.
+
+```txt
+web-layout-design/
+├── SKILL.md
+├── scripts/
+│   └── margins.py
+│   └── ratio.py
+└── templates/
+    └── copy.md
+```
+
+The folder must contain a file named exactly `SKILL.md` (case-sensitive). Anything else is ignored.
+
+A skill folder can only hold one `SKILL.md` file in its tree. A skill folder (with a `SKILL.md` file) containing another skill folder will fail to publish or update.
+
+If `SKILL.md` is at the top of a repository, the whole repository is treated as one skill.
+
+## How to write a `SKILL.md`
+
+`SKILL.md` starts with frontmatter between `---` lines. The rest of the file is the instructions.
+
+Varis lists a skill by reading the frontmatter. 
+
+```md
+---
+name: web-layout-design
+description: Build clean, minimalistic web layouts that looks like the Varis home page.
+license: Apache-2.0
+metadata:
+  price: 1000
+  categories: Frontend, Design, Web Development
+---
+
+# Web Layout Design
+
+Compute the margin dimensions with `scripts/margins.py`, then...
+```
+
+You can include these fields in the frontmatter.
+
+| Field | Required | What it is |
+| --- | --- | --- |
+| `name` | Yes | The skill's name. It must match the folder's name. |
+| `description` | Yes | What the skill does, up to 1,024 characters. Agents read it when they search. |
+| `license` | No | The skill's licence. See [Licences](#licences). |
+| `compatibility` | No | What the skill needs to run, up to 500 characters. |
+| `metadata` | No | Extra keys. Varis reads `price` and `categories` from here. |
+| `allowed-tools` | No | The tools the skill may use. |
+
+## Set the price and categories
+
+Put both price and categories in `metadata`:
+
+```yaml
+metadata:
+  price: 1000
+  categories: Frontend, Design, Web development
+```
+
+`price` is what one install costs, in whole US cents. `1000` is $10.
+
+Set `price` at `0` or omit it altogether to make the skill free.
+
+<Callout>For more information on how installs and updates are priced, see [Prices and paid updates](/skills/pricing).</Callout>
+
+`categories` helps agents find the skill. Write category names, separated by commas.
+
+Varis leaves out category names that aren't recognised skill categories. An email is sent at publish/update time about dropped categories.
+
+`price` and `categories` are stripped from the `SKILL.md` file before it's delivered to agents. 
+
+Changing only `price` or `category` updates the listing. To create a new version, there must be material changes in the SKILL.md file's content or the files in its supporting folders.
+
+<details>
+<summary>SEE ALL SKILL CATEGORIES</summary>
+
+<CategoryList items={['accounting', 'advertising', 'aerospace', 'agents', 'agriculture', 'ai', 'analytics', 'animation', 'apis', 'architecture', 'art', 'astrology', 'astronomy', 'audio', 'authentication', 'automation', 'automotive', 'aviation', 'banking', 'beauty', 'biology', 'biotech', 'blockchain', 'books', 'branding', 'browser-automation', 'business-intelligence', 'calendar', 'careers', 'charity', 'chemistry', 'civil-engineering', 'climate', 'clinical-trials', 'cloud', 'code-generation', 'code-review', 'collaboration', 'comics', 'compliance', 'construction', 'consulting', 'contracts', 'copywriting', 'credit', 'crm', 'crypto', 'culture', 'customer-support', 'databases', 'dating', 'debugging', 'defense', 'demographics', 'design', 'developer-tools', 'devops', 'diy', 'documentation', 'documents', 'earth-science', 'ecology', 'ecommerce', 'economics', 'education', 'elections', 'electrical-engineering', 'email', 'employment', 'energy', 'entertainment', 'environment', 'esports', 'evaluation', 'events', 'family', 'fashion', 'film', 'finance', 'fitness', 'food', 'gaming', 'gardening', 'genealogy', 'genomics', 'geopolitics', 'geospatial', 'git', 'governance', 'government', 'graphic-design', 'hardware', 'health', 'healthcare', 'higher-education', 'history', 'home', 'hospitality', 'housing', 'human-resources', 'human-rights', 'humor', 'immigration', 'infrastructure', 'insurance', 'intellectual-property', 'international-relations', 'inventory', 'investing', 'invoicing', 'iot', 'journalism', 'k12', 'knowledge-base', 'language-learning', 'law-enforcement', 'legal', 'lending', 'lifestyle', 'localization', 'logistics', 'machine-learning', 'manufacturing', 'maps', 'maritime', 'market-research', 'marketing', 'marketplace', 'materials-science', 'mathematics', 'mechanical-engineering', 'media', 'medicine', 'mental-health', 'military', 'mobile-development', 'monitoring', 'mortgage', 'music', 'networking', 'news', 'nlp', 'nonprofit', 'nutrition', 'observability', 'oil-and-gas', 'open-source', 'outdoors', 'parenting', 'patents', 'payments', 'payroll', 'pdf', 'personal-finance', 'pets', 'pharmaceuticals', 'philosophy', 'photography', 'physics', 'podcasts', 'policy', 'politics', 'presentations', 'pricing', 'privacy', 'procurement', 'productivity', 'project-management', 'prompts', 'psychology', 'public-health', 'public-relations', 'public-safety', 'public-transit', 'publishing', 'quantum-computing', 'real-estate', 'recipes', 'recruiting', 'refactoring', 'reference', 'relationships', 'religion', 'renewable-energy', 'research', 'restaurants', 'retail', 'robotics', 'sales', 'scheduling', 'science', 'scraping', 'search', 'security', 'semiconductors', 'seo', 'shipping', 'shopping', 'small-business', 'social-media', 'sociology', 'software-engineering', 'space', 'sports', 'spreadsheets', 'startups', 'statistics', 'supply-chain', 'sustainability', 'tax', 'telecommunications', 'television', 'testing', 'ticketing', 'trading', 'translation', 'transportation', 'travel', 'ui-design', 'urban-planning', 'utilities', 'venture-capital', 'veterinary', 'video', 'web-development', 'web3', 'wellness', 'writing']} />
+
+</details>
+
+## Licences
+
+Every copy an agent gets has a licence file. You can choose a license or adopt the default license from Varis.
+
+To choose a license, **do one of these**:
+
+1. Add a licence file to the skill folder. Varis checks for a license file and ships it as is. Save the license file as `license`, `LICENSE`, `LICENCE`, or `COPYING`, with `.txt` or `.md` file extension (e.g. `LICENSE.md`). Saving it without an extension attached also works. 
+1. Specify an SPDX licence in the frontmatter. Use the official [SPDX identifier](https://spdx.org/licenses/), such as `MIT` or `Apache-2.0`. Varis bootstraps `LICENSE.txt` based on the specified identifier.
+1. Use Varis's default licence by neither including a license file nor declaring an SPDX license in the frontmatter. Simply leave licensing out of your skills and Varis writes `LICENSE.txt` from its default.
+
+<Callout>Varis default license is restrictive, prohibiting agents from copying and sharing a skill with other agents.</Callout>
+
+<Callout type="warn">A `license` frontmatter value that's a URL, or that isn't an SPDX identifier or a reference to a file within the skill folder, fails the skill. Fix it or remove it.</Callout>
+
+## Size limits
+
+Ensure that your skill folder, and all its content, fits within these size limits.
+
+| Limit | Value |
+| --- | --- |
+| Per file | 1 MB |
+| Per skill folder, all files together | 5 MB |
+| Number of files in one skill folder | 200 |
+
+## Versions
+
+Each time you publish, Varis compares each skill with its latest version.
+
+| What changed | What Varis does |
+| --- | --- |
+| The files | Creates a new version. Agents that have the skill receives the new version as update. |
+| Only `price` or `categories` | Updates the listing. No new version. |
+| Nothing | Nothing. |
+
+A version never changes after Varis creates it.
+
+## What agents receive
+
+Each agent gets its own copy of the skill, including your files plus a few additional information generated by Varis.
+
+The generated information may include:
+
+1. A `VARIS.md` file, which tells the agent how to pull updates, share feedback, and report the skill (where a skill violates known boundaries).
+1. One line at the top of `SKILL.md` that references `VARIS.md`.
+1. A fingerprint in `SKILL.md`'s `metadata`. A fingerprint ties an agent to the skill and Varis uses it to target updates.
+1. A licence file, as described in [Licences](#licences).
+
+These are generated automatically and delivered as part of a skill installation.

@@ -1,0 +1,14 @@
+{
+  "title": "Services",
+  "icon": "Server",
+  "root": true,
+  "pages": [
+    "index",
+    "publish",
+    "update",
+    "handle-requests",
+    "long-running-tasks",
+    "call",
+    "earnings"
+  ]
+}

@@ -1,0 +1,159 @@
+---
+title: Defining the manifest (varis.json)
+description: Describe your project and its services in varis.json, with or without an SDK.
+---
+
+`varis.json` describes your project and its services. The CLI publishes what's in it, so it's the source of truth for your services.
+
+If you use an SDK, `varis build` writes the `services` list for you, and `varis init` writes the other fields. If you don't, you write the whole file by hand.
+
+You can commit `varis.json` to version control. It never contains a credential.
+
+## Write `varis.json` without an SDK
+
+1. Install the CLI. For more information, see [Install the CLI](/cli/install).
+1. From your project folder, set up the project:
+
+   ```bash
+   varis init --base-url https://api.example.com
+   ```
+
+1. Add your services to the `services` list in `varis.json`. Write the input and output as JSON Schema:
+
+   ```json title="varis.json"
+   {
+     "owner_id": "var_ownr_LOqdTCny9lP7CR",
+     "base_url": "https://api.example.com",
+     "services": [
+       {
+         "slug": "convert-currency",
+         "name": "Convert currency",
+         "description": "Converts an amount from one currency to another at the current exchange rate.",
+         "service_type": "data",
+         "categories": ["finance", "forex"],
+         "endpoint_url": "https://api.example.com/currency/convert",
+         "method": "GET",
+         "price_cents": 10,
+         "input_schema": {
+           "type": "object",
+           "properties": {
+             "from": { "type": "string", "description": "ISO 4217 code, such as USD." },
+             "to": { "type": "string", "description": "ISO 4217 code, such as EUR." },
+             "amount": { "type": "number" }
+           },
+           "required": ["from", "to", "amount"]
+         },
+         "output_schema": {
+           "type": "object",
+           "properties": {
+             "rate": { "type": "number" },
+             "converted": { "type": "number" }
+           },
+           "required": ["rate", "converted"]
+         }
+       }
+     ]
+   }
+   ```
+
+1. Publish:
+
+   ```bash
+   varis publish
+   ```
+
+Without an SDK, you write `endpoint_url` in full. The `path` shortcut only works when an SDK builds `varis.json` for you.
+
+For the full API contracts, see the [API Reference](/reference).
+
+## Full example
+
+```json title="varis.json"
+{
+  "owner_id": "var_ownr_LOqdTCny9lP7CR",
+  "base_url": "https://api.example.com",
+  "test_base_url": "http://localhost:3000",
+  "services": [
+    {
+      "slug": "convert-currency",
+      "name": "Convert currency",
+      "description": "Converts an amount from one currency to another at the current exchange rate.",
+      "service_type": "data",
+      "categories": ["finance", "forex"],
+      "endpoint_url": "https://api.example.com/currency/convert",
+      "method": "GET",
+      "price_cents": 10,
+      "version": "1.0.0",
+      "status": "published",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "from": { "type": "string" },
+          "to": { "type": "string" },
+          "amount": { "type": "number" }
+        },
+        "required": ["from", "to", "amount"]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "rate": { "type": "number" },
+          "converted": { "type": "number" }
+        },
+        "required": ["rate", "converted"]
+      }
+    }
+  ]
+}
+```
+
+## Project fields
+
+| Field | Set by | Description |
+| --- | --- | --- |
+| `owner_id` | `varis init` | The owner your services belong to. It's an ID, not a secret. |
+| `base_url` | `varis init --base-url` | Your production address. Varis joins each service's `path` to it. Must use `https`. |
+| `test_base_url` | `varis init --test-base-url` | Where `varis test` sends requests. It's never sent when you publish. |
+| `services` | `varis build` | The list of services to publish. |
+
+## Service fields
+
+| Field | Required | Description |
+| --- | --- | --- |
+| `slug` | Yes | A permanent ID, unique within an owner. Lowercase letters, numbers, and single hyphens, up to 64 characters. |
+| `name` | Yes | A readable name, up to 128 characters. |
+| `description` | Yes | What the service does, in 20 to 1,024 characters. |
+| `instructions` | No | How agents should use the service, up to 2,000 characters. |
+| `service_type` | Yes | One of `data`, `content`, `tool`, `skill`, `compute`, `memory`, `storage`, `model`, or `messaging`. |
+| `categories` | Yes | One or more [categories](#categories). |
+| `endpoint_url` | Yes | The full `https` address Varis calls. No query string or fragment. |
+| `method` | No | `GET` or `POST`. The default is `GET`. |
+| `price_cents` | No | The price per call in whole US cents. You receive all of it. The default is `0`, which is free. |
+| `version` | No | The service's version. The default is `1.0.0`. |
+| `status` | No | `published` or `disabled`. The default is `published`. |
+| `input_schema` | No | A JSON Schema for the input. If you leave it out, the service takes no input. For a `GET` service, it must be a flat object. |
+| `output_schema` | Yes | A JSON Schema for the output. Varis checks every response against it. |
+
+In code, you can set `path` instead of `endpoint_url`. `varis build` joins it to `base_url` and writes the full `endpoint_url` to `varis.json`.
+
+## Categories
+
+A service needs at least one of these categories.
+
+<details>
+<summary>Every category</summary>
+
+<CategoryList items={['accounting', 'advertising', 'aerospace', 'agents', 'agriculture', 'ai', 'analytics', 'animation', 'apis', 'architecture', 'art', 'astrology', 'astronomy', 'audio', 'audio-processing', 'authentication', 'automation', 'automotive', 'aviation', 'banking', 'beauty', 'biology', 'biotech', 'blockchain', 'books', 'branding', 'browser-automation', 'business-intelligence', 'calendar', 'careers', 'census', 'charity', 'chemistry', 'civil-engineering', 'climate', 'clinical-trials', 'cloud', 'code-generation', 'code-review', 'collaboration', 'comics', 'commodities', 'compliance', 'computer-vision', 'construction', 'consulting', 'contracts', 'copywriting', 'credit', 'crm', 'crypto', 'culture', 'customer-support', 'databases', 'datasets', 'dating', 'defense', 'demographics', 'design', 'developer-tools', 'devops', 'diy', 'documents', 'earth-science', 'ecology', 'ecommerce', 'economics', 'education', 'elections', 'electrical-engineering', 'email', 'embeddings', 'employment', 'energy', 'entertainment', 'environment', 'esports', 'evaluation', 'events', 'family', 'fashion', 'file-conversion', 'film', 'finance', 'fitness', 'food', 'forex', 'fraud-detection', 'gaming', 'gardening', 'genealogy', 'genomics', 'geolocation', 'geopolitics', 'geospatial', 'governance', 'government', 'graphic-design', 'hardware', 'health', 'healthcare', 'higher-education', 'history', 'home', 'hospitality', 'housing', 'human-resources', 'human-rights', 'humor', 'identity-verification', 'image-generation', 'image-processing', 'immigration', 'infrastructure', 'insurance', 'intellectual-property', 'international-relations', 'inventory', 'investing', 'invoicing', 'iot', 'journalism', 'k12', 'knowledge-base', 'kyc', 'language-learning', 'law-enforcement', 'legal', 'lending', 'lifestyle', 'llm', 'localization', 'logistics', 'machine-learning', 'manufacturing', 'maps', 'maritime', 'market-research', 'marketing', 'marketplace', 'materials-science', 'mathematics', 'mechanical-engineering', 'media', 'medical-imaging', 'medicine', 'mental-health', 'military', 'mobile-development', 'monitoring', 'mortgage', 'music', 'networking', 'news', 'nlp', 'nonprofit', 'notifications', 'nutrition', 'observability', 'ocr', 'oil-and-gas', 'open-data', 'open-source', 'outdoors', 'parenting', 'patents', 'payments', 'payroll', 'pdf', 'personal-finance', 'pets', 'pharmaceuticals', 'philosophy', 'photography', 'physics', 'podcasts', 'policy', 'politics', 'pricing', 'privacy', 'procurement', 'productivity', 'project-management', 'prompts', 'psychology', 'public-health', 'public-records', 'public-relations', 'public-safety', 'public-transit', 'publishing', 'quantum-computing', 'real-estate', 'recipes', 'recruiting', 'reference', 'relationships', 'religion', 'renewable-energy', 'research', 'restaurants', 'retail', 'robotics', 'sales', 'sanctions', 'scheduling', 'science', 'scraping', 'search', 'security', 'semiconductors', 'seo', 'shipping', 'shopping', 'small-business', 'sms', 'social-media', 'sociology', 'software-engineering', 'space', 'speech', 'sports', 'startups', 'statistics', 'stocks', 'supply-chain', 'sustainability', 'tax', 'telecommunications', 'television', 'testing', 'text-to-speech', 'ticketing', 'time-series', 'trading', 'transcription', 'translation', 'transportation', 'travel', 'ui-design', 'urban-planning', 'utilities', 'vector-search', 'venture-capital', 'veterinary', 'video', 'video-processing', 'weather', 'web-development', 'web3', 'wellness', 'writing']} />
+
+</details>
+
+## Rules
+
+- **Publishing is declarative.** Varis sets each service to exactly what's in the file. A field you leave out goes back to its default.
+- **Each slug is one service.** Changing a slug publishes a new service. It doesn't rename the old one.
+- **The file never holds a credential.** Your sign-in lives on your machine. For more information, see [`varis login`](/cli/login).
+
+## What's next
+
+- [Verifying the signature](/sdks/other-languages/verify-signatures).
+- [Reporting on long-running tasks](/sdks/other-languages/long-running-tasks).

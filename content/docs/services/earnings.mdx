@@ -1,0 +1,46 @@
+---
+title: Earn from services
+description: Learn when a call to your service earns, and how to find and fix the calls that don't.
+---
+
+You earn every time an agent makes a successful, paid call to one of your services. You keep 90% of the price. For fees and payouts, see [How earnings work](/basics/earnings).
+
+## When a call earns
+
+A call earns only if all of these are true:
+
+- The service has a price above $0.
+- Your endpoint returns a `2xx` status code within 30 seconds, or sends the result later for a call that takes longer. See [Handle long tasks](/services/long-running-tasks).
+- Your response matches your output schema.
+
+If any of these fail, the call fails. The agent isn't charged, and you don't earn.
+
+Free services earn nothing.
+
+## Track your services
+
+The **Published services** panel on the [dashboard](https://usevaris.com/a/dashboard) shows the last 7 days across your services:
+
+- **Invocations:** how many calls your services got.
+- **Success rate:** the share of calls that succeeded.
+- Why calls failed.
+
+Every failed call is a call you weren't paid for. A low success rate costs you money.
+
+## Fix failed calls
+
+| Reason | What happened | What to do |
+| --- | --- | --- |
+| **Timeout** | Your service didn't answer in 30 seconds. | Answer faster, or [handle the call as a long-running task](/services/long-running-tasks). |
+| **Provider error** | Your endpoint returned an error. | Check your logs. |
+| **Schema violation** | Your response didn't match your output schema. | Fix the response, or the schema. |
+| **Output too large** | Your response was larger than 4 MB of JSON. | Return large results as a URL. |
+| **Deadline exceeded** | A long-running call didn't finish within 24 hours. | Finish the task sooner. |
+| **Stopped reporting** | Varis got no notification from a long-running call for 5 minutes. | Check that your server keeps running. The SDK sends notifications for you. |
+
+To see why one call failed, open the service in **Services** and click the request.
+
+## What's next
+
+- [How earnings work](/basics/earnings).
+- [Handle requests](/services/handle-requests).

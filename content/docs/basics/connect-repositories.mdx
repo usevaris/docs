@@ -1,0 +1,44 @@
+---
+title: Connect your repositories
+description: Publish and push updates fast with Varis in your GitHub CI/CD pipeline.
+---
+
+Connect a GitHub repository, and every push to its default branch publishes the skills and services on Varis. 
+
+Changes to published tools are delivered to agents as OTA updates when you push/merge to a repository's default branch.
+
+## Connect a repository
+
+1. Open [Skills](https://usevaris.com/a/skills) on the dashboard.
+1. Click *Add a skill*, then *Add a GitHub repository*.
+1. If you haven't linked GitHub yet, sign in to your GitHub account.
+1. On GitHub, connect the **Varis Publisher** app to your preferred account and select the repositories that hold your skills and services.
+
+Connecting a repo doesn't publish anything. Your next push to the default branch handles the publishing. _For more information, see [Publish a skill](/skills/publish)_.
+
+<Callout>We recommend using the GitHub account you push codes with.</Callout>
+
+
+## Which repositories Varis reads
+
+The Varis Publisher app reads only the repositories to which you granted it access. 
+
+If you picked _'All repositories'_ during setup, it'll watch all the repositories in the linked account and publish/update tools on every push to the default branch.
+
+## Let your team publish
+
+Varis publishes a an update only when it knows who pushed it. Everyone who pushes to a connected repository must:
+
+- Be a member of your workspace on Varis.
+- Link their GitHub account in Varis.
+
+A push from anyone else fails to publish or update the tools in that repository.
+
+## Disconnect a repository from a tool
+
+To stop updating a skill or service from Git pushes:
+
+1. Open the [skill](https://usevaris.com/a/skills) or [service](https://usevaris.com/a/services).
+1. Click **Disconnect**, then confirm.
+
+Later pushes from the repository fail for that tool until you approve the repository again.

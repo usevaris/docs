@@ -1,0 +1,15 @@
+{
+  "title": "SDKs",
+  "icon": "Package",
+  "root": true,
+  "pages": [
+    "---TypeScript---",
+    "typescript/installation",
+    "typescript/classes-and-methods",
+    "typescript/others",
+    "---Other languages---",
+    "other-languages/manifest",
+    "other-languages/verify-signatures",
+    "other-languages/long-running-tasks"
+  ]
+}

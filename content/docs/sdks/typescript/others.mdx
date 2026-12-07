@@ -1,0 +1,30 @@
+---
+title: Others
+description: The exports of @usevaris/sdk, and the instructions it ships for coding agents.
+---
+
+## Exports
+
+| Export | Kind | Description |
+| --- | --- | --- |
+| `Varis` | Class | The client. |
+| `VarisKeyFetchError` | Class | Thrown when the signing keys can't load. |
+| `VarisOptions` | Type | The options for `new Varis()`. |
+| `VarisPublicKey` | Type | A signing key: `{ kid, public_key_pem }`. |
+| `VarisNotificationDetails` | Type | What a worker needs to report on a call: `{ invocationId, notificationToken, notificationUrl }`. |
+| `VarisRequest` | Type | Any request the SDK accepts: a Web `Request` or a `NodeRequest`. |
+| `NodeRequest` | Type | The parts of a Node.js `req` that the SDK reads. |
+| `NodeResponse` | Type | The parts of a Node.js `res` that the SDK reads and wraps. |
+| `ServiceDefinition` | Type | The fields `define` accepts. |
+| `ServiceType` | Type | Every allowed `service_type`. |
+| `ServiceCategory` | Type | Every allowed category. |
+| `ServiceMethod` | Type | `"GET" \| "POST"`. |
+| `ServiceStatus` | Type | `"draft" \| "published" \| "disabled"`. |
+
+## Instructions for coding agents
+
+The SDK ships with instructions for coding agents in `node_modules/@usevaris/sdk/docs/agents.md`. `varis init` points your project's `AGENTS.md` at them, so Claude Code, Cursor, and other agents can declare services, verify requests, and handle long-running tasks correctly without reading these docs.
+
+## What's next
+
+- [Classes and methods](/sdks/typescript/classes-and-methods).

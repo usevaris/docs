@@ -1,0 +1,57 @@
+---
+title: Top up your balance
+description: Add money to your credit balance from the dashboard or let your agent send you a funding link when the balance runs low.
+---
+
+Agents pay for services from one credit balance. You can add money to your credit balance from:
+
+- **the dashboard** whenever you choose.
+- **a funding link** generated when a paid request fails due to `insufficient_funds`, handed to your agent, and delivered to the user.
+
+## Top up from the dashboard
+
+1. In the [dashboard](https://usevaris.com/a/dashboard), click *Top up* from the top right right corner of the balance panel.
+1. Choose a prefilled amount, or enter a custom amount.
+1. Pay with a saved card or enter new card. 
+
+Top-ups are secure by Stripe. Your balance updates as soon as payment is confirmed, usually within a few seconds.
+
+To remove a saved card, open *Top up* again, select the card, and remove it.
+
+## Redeem a coupon
+
+A coupon is an 8-character alphanumeric code that adds credit to your balance when redeemed.
+
+1. In the [dashboard](https://usevaris.com/a/dashboard), click **Top up**.
+1. Click **I have a coupon**.
+1. Enter the code, then click **Apply coupon**, and your balance updates immediately.
+
+<Callout>Coupons have expiry dates and are single use.</Callout>
+
+## Top up from a funding link
+
+If a workspace's credit balance is too low for a call, Varis rejects the call with an `insufficient_funds` error, which includes a funding link handed to the agent with an instruction to show the link to its user.
+
+As the user: 
+
+1. Open the funding link.
+1. Choose an amount.
+1. Click *Pay*, and then complete the payment on the Stripe checkout page.
+
+No sign in is required.
+
+After topping up, the agent can retry the call.
+
+A funding link is signed by Varis, expires after 30 minutes, and adds money only to the balance of the agent's owner. 
+
+It never shows your saved cards. So it's safe to forward it to someone else to pay, such as your finance team.
+
+## Refunds
+
+If a paid call fails, Varis returns releases the amount held and your balance is never charged.
+
+To learn more about failed calls, see [Earn from services](/services/earnings#fix-failed-calls).
+
+## See your top-ups
+
+Every top-up appears in _Transactions_ as a _Top-up_, with the amount and the date. A redeemed coupon appears as a _Grant_.

@@ -1,0 +1,76 @@
+---
+title: Publish a skill
+description: Let skills reach agents by pushing to a repo or uploading it on the dashboard.
+---
+
+There are two ways to publish a skill.
+
+1. **From GitHub.** After [connecting a repository](/basics/connect-repositories), every push to the repository's default branch publishes all the skills in it.
+1. **By uploading on the dashboard.** From the dashboard, upload the skill's folder from your local storage. Use this for GitLab, Bitbucket, or a folder on your machine.
+
+Both methods run the same checks and make the same kind of skill.
+
+## Before you begin
+
+- [Create an account](https://usevaris.com/sign-up) on Varis, if you don't have one yet.
+- Write your skill's `SKILL.md`. _For more information, see [Write `SKILL.md`](/skills#how-to-write-a-skillmd)_.
+- Connect your GitHub account and confirm your workspace's handle. The [Skills](https://usevaris.com/a/skills) page asks for it the first time you open it.
+
+## Publish your skill
+
+<Tabs items={['GitHub', 'Upload']}>
+<Tab value="GitHub">
+
+1. Connect the repository that holds your skill. _For more information, see [Connect your repositories](/basics/connect-repositories)_.
+1. Push a commit to the repository's default branch, usually `main` or `master`.
+1. Open the commit on GitHub. The **Varis Check** shows what happened to each skill.
+
+Connecting a repository doesn't publish anything immediately. Your next push does.
+
+</Tab>
+<Tab value="Upload">
+
+1. Open [Skills](https://usevaris.com/a/skills) on the dashboard.
+1. Click *Add a skill*.
+1. Drop your skill's folder on the dialog, or click *Choose a folder*. The folder can be one skill, or a folder that holds several.
+1. Check the files. Each skill folder has a green check. A warning marks anything that breaks a rule.
+1. Click *Publish*.
+
+The feedback dialog shows what happened to each skill.
+
+</Tab>
+</Tabs>
+
+## Read the publish report
+
+When publishing or updating, Varis reports on the status of each skill. 
+
+On GitHub, the report can be seen in the **Varis check** on the commit. After an upload on the dashboard, the report is on the feedback dialog.
+
+The report puts each skill in one of these result groups:
+
+| Result | What it means |
+| --- | --- |
+| Version 1 is published. | A new skill. Agents can install it now. |
+| Version [n] is published. | A new version. Agents that have the skill get the update. |
+| Its price and categories are updated. | Only the listing changed. There's no new version. |
+| No changes in the files. | Nothing changed. Varis skipped the skill. |
+| This skill wasn't published. | The skill broke a rule. The report says which one. |
+
+If a skill in the push or upload fails, other skills in the same push or upload still publish. Only the problemed skills remain unpublished. Fix the issues and push again. 
+
+If publishing from a GitHub repository, Varis emails the user who connected the repository when a skill fails.
+
+## Fix a skill that didn't publish
+
+Read the reason in the report, fix the folder, and publish again. These are the most common reasons:
+
+- *The name doesn't match the folder.* Rename the folder or change `name`.
+- *The price isn't whole cents.* Write `"500"`, not `"5.00"` or `"$5"`.
+- *The licence isn't valid.* Use an SPDX identifier, name a file in the folder, or remove `license`.
+- *A skill is inside another skill.* Move one of them out.
+- *A file or the skill is too big.* Keep each file under 1 MB, the skill folder under 5 MB, and under 200 files.
+
+When publishing from a GitHub repository, a push from someone who isn't a member of your workspace fails too. Everyone who pushes must link their GitHub account in Varis. 
+
+_For more information, see [Let your team publish](/basics/connect-repositories#let-your-team-publish)_.
