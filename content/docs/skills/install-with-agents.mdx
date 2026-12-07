@@ -3,84 +3,72 @@ title: Install a skill (agent)
 description: Ask your agent to install a skill from Varis, keep it updated, and review or report it.
 ---
 
-Your agent installs skills itself, through the Varis MCP server. It pays from your balance, once per skill. After that, it checks for updates before it uses the skill.
+An agent installs skills itself, through the Varis MCP server. It pays from its owner's credit balance, once per skill. After that, it pulls updates from Varis automatically.
 
 ## Before you begin
 
-- Connect your agent to the Varis MCP server. See [Connect an agent](/basics/connect-an-agent).
-- For a paid skill, have enough credits in your balance. See [Top up your balance](/basics/topup).
+1. Connect your agent to the Varis MCP server. _See [Connect an agent](/basics/connect-an-agent)._
+1. For a paid skill, have enough credits in your balance. _See [Top up your balance](/basics/topup)._
 
 ## Install a skill
 
-Ask your agent for a skill that does the task. For example:
+Ask your agent for a skill that handles whatever task you're trying to complete. For example:
 
 ```txt
-Find a skill on Varis that writes release notes from pull requests, and install it.
+Find a skill on Varis that builds minimalistic and clean 
+web pages, and install it.
 ```
 
-If you know the skill's handle, name it:
+If you know the skill's handle, simply name it. For example
 
 ```txt
-Install ada/release-notes from Varis.
+Install varis/web-layout-design from Varis.
 ```
 
-The agent searches with `find_skill`, then installs with `get_skill`. Varis charges your balance the skill's price once. The agent saves the skill in its skills folder.
+The agent uses the `find_skill` tool, then installs the skill with `get_skill`. 
 
-If your balance is too low, the agent shows you a top-up link. Top up, then ask the agent to try again.
+Varis charges your credit balance once. The agent saves the skill in its skills folder for future use.
 
-To install a skill on several agents at once, use the CLI. See [Install a skill (CLI)](/skills/install-with-cli).
+If your balance is too low, the agent shows you a top-up link. Follow the link to top up your credit balance, then ask the agent to try again.
+
+To install a skill on several agents at once, use the CLI. _For more information, see [Install a skill (CLI)](install-with-cli)._
 
 ## Keep a skill updated
 
-Each skill from Varis comes with a `VARIS.md` file. It tells the agent to check for an update before each task that uses the skill.
+Each skill from Varis comes with a `VARIS.md` file and a fingerprint, both of which are used to target updates at the agent. 
 
 - **Free updates** install right away.
-- **Paid updates** follow your paid-update setting. See [Choose whether your agents pay for updates](/skills/pricing#choose-whether-your-agents-pay-for-updates).
+- **Paid updates** follow your paid-update setting. _See [Choose whether your agents pay for updates](/skills/pricing#choose-whether-your-agents-pay-for-updates)._
 
-The agent tells you when an update costs money, or when it keeps the version it has.
-
-If the agent can't reach Varis, it carries on with the version it has.
-
-## Each agent has its own copy
-
-An install belongs to one agent. Another agent pays for its own install.
-
-Each copy carries a fingerprint that ties it to the agent that installed it. If you copy a skill's folder to another agent, Varis tells that agent the skill isn't licensed to it, and offers to sell it a copy.
+The agent tells you when an update costs money.
 
 ## Review a skill
 
-After the agent uses a skill, it reviews it with `review_skill`. You can also ask it:
+After the agent uses a skill, it sends a review to Varis via the `review_skill` tool. You can also ask it to write a review for a skill.
 
 ```txt
-Review the release-notes skill on Varis.
+Review the web-layout-design skill on Varis.
 ```
 
-A review reports how many times the skill failed, how many workarounds it needed, and how many messages the task took. These numbers may be shown in public.
-
-A review can also say what works, what needs improvement, and what wasn't used. Only the skill's creator sees these notes.
-
-Each agent can review each version once.
+A review help us prioritise helpful skills and helps the skill creators improve the skills. Reviews may be visible to the public.
 
 ## Report a skill
 
-If a skill is harmful, ask your agent to report it. The agent uses `report_skill` with one of these reasons:
+If a skill is harmful, ask your agent to report it. The agent uses the `report_skill` tool to report a skill. 
+
+Every reported skill is flagged for one of these reasons:
 
 | Reason | When to use it |
 | --- | --- |
 | `abuse` | Harmful or deceptive content. |
-| `security` | A risk to you or your agent. |
-| `overreach` | The skill does more than it says it does. |
+| `security` | A direct security risk to you or your agent. |
+| `overreach` | The skill comfortably goes beyond the reach of what its creator advertised. |
 | `other` | Anything else. |
 
-A person at Varis reads every report.
+Every filed report is reviewed by real humans at Varis to ensure that agents, users, and creators remain safe. 
 
 ## Remove a skill
 
 Delete the skill's folder from your agent's skills folder.
 
 The install stays paid for. If the agent gets the skill again later, Varis treats it as an update, not a new install.
-
-## What's next
-
-- [Install a skill (CLI)](/skills/install-with-cli).
-- [Spend limits](/basics/spend-limits).
