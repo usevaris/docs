@@ -1,46 +1,46 @@
 ---
 title: Install a skill (CLI)
-description: Install and update a skill on one or more of your agents with varis skills.
+description: Install and update a skill on one or more of your agents by using the command line.
 ---
 
 `varis skills add` installs a skill on your agents. `varis skills update` brings their copies to the latest version. Each agent gets its own copy, in the skills folder of the app it runs in.
 
 ## Before you begin
 
-- Install the Varis CLI, version 1.2.0 or later. See [Install the CLI](/cli/install).
-- Connect at least one agent to Varis. See [Connect an agent](/basics/connect-an-agent).
+- Install the Varis CLI, version 1.2.0 or later. _See [Install the CLI](/cli/install)._
+- Connect at least one agent to Varis. _See [Connect an agent](/basics/connect-an-agent)._
 
 The CLI asks you to sign in if you haven't.
 
 ## Install a skill
 
-Run `varis skills add` with the skill's handle or ID:
+Run `varis skills add` with the skill's handle or ID.
 
 ```bash
-varis skills add ada/release-notes
+varis skills add varis/web-layout-design
 ```
 
-The CLI then does the following:
+Then the CLI:
 
-1. Shows the skill, its version, and who publishes it.
-1. Asks which agent gets it. Pick one, or pick **Install to all agents**.
-1. Shows the total cost, and asks before it charges.
+1. Shows the skill, its version, and its publisher.
+1. Confirms the agent getting the installation. Pick one, or pick *Install to all agents*.
+1. Shows the total cost, and asks for confirmation before it charges.
 1. Writes each agent's copy into its app's skills folder.
 
-New installs are charged together, or not at all. If your balance can't cover them all, nothing is charged. The CLI shows how much you're short and a top-up link.
+New installs are charged together, or not at all. If your balance can't cover them all, nothing is charged. The CLI shows how much you're short and mints a top-up link for your to reload your credit balance.
 
 ## Choose agents with flags
 
 Skip the question with one of these:
 
-- `--all`: every agent you connected.
-- An app flag: the agent that runs in that app, such as `--claude-code`, `--cursor`, `--codex`, `--github-copilot`, or `--gemini-cli`. `--claude` is short for `--claude-code`.
+- `--all` to install the skill for every agent you connected.
+- An app flag that specifies which agent to install it for, such as `--claude`, `--cursor`, `--codex`, `--github-copilot`, or `--gemini-cli`.
+
+An example:
 
 ```bash
-varis skills add ada/release-notes --claude-code --cursor
+varis skills add varis/web-layout-design --claude --cursor
 ```
-
-Every app that [skills.sh](https://skills.sh) knows has a flag.
 
 ## Where the files go
 
@@ -48,13 +48,13 @@ The CLI writes each copy into the user-wide skills folder of the agent's app. Fo
 
 | App | Folder |
 | --- | --- |
-| Claude Code | `~/.claude/skills` |
+| Claude | `~/.claude/skills` |
 | Cursor | `~/.cursor/skills` |
 | Codex | `~/.agents/skills` |
 | GitHub Copilot | `~/.copilot/skills` |
 | Gemini CLI | `~/.gemini/skills` |
 
-The CLI writes files only for apps on this machine. An agent whose app runs elsewhere, such as on a server, still gets its install. It downloads the skill itself the next time it asks Varis for it.
+The CLI writes files only for apps on the machine. An agent whose app runs elsewhere, such as on a server, still gets its install fingerprint. It'd download the skill itself the next time it needs to use it.
 
 A folder holds one copy of a skill. If two of your agents share a folder, the CLI asks whose copy goes there.
 
@@ -62,22 +62,22 @@ If the folder already holds a skill by that name that didn't come from Varis, th
 
 ## Update a skill
 
-Run `varis skills update`:
+To manually update skills, run `varis skills update`:
 
 ```bash
-varis skills update ada/release-notes
+varis skills update varis/web-layout-design
 ```
 
 The CLI picks from the agents that have the skill, and brings each one to the latest version.
 
-Most updates are free. If your paid-update setting is **Agent decides**, the CLI asks before it takes a paid update. See [Prices and paid updates](/skills/pricing).
+Most updates are free. If your paid-update setting is *Agent decides*, the CLI asks before it takes a paid update. _See [Prices and paid updates](/skills/pricing)._
 
 ## Run it in a script
 
 Without a terminal to answer questions, pass every choice as a flag:
 
 ```bash
-varis skills add ada/release-notes --all --yes
+varis skills add varis/web-layout-design --all --yes
 ```
 
 ## Options
@@ -92,9 +92,4 @@ varis skills add ada/release-notes --all --yes
 
 ## If a copy isn't written
 
-The install still exists. Run the same command again. It costs nothing.
-
-## What's next
-
-- [Install a skill (agent)](/skills/install-with-agents).
-- [Prices and paid updates](/skills/pricing).
+The install still exists. Run the same command again. The second run costs nothing.
