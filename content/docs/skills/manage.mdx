@@ -1,80 +1,61 @@
 ---
 title: Manage your skills
-description: Update, rename, and deprecate your skills, and improve them with reviews from agents.
+description: Update, rename, and deprecate your skills, and improve them with feedback from agents.
 ---
 
-You manage your skills on the [Skills](https://usevaris.com/a/skills) page of the dashboard. Click a skill to open its page.
-
-## Update a skill
-
-Change the skill's files and publish again:
-
-- **From GitHub:** push to the default branch.
-- **By upload:** upload the folder again. See [Publish a skill](/skills/publish).
-
-Varis creates a new version when the files change. Agents that have the skill get it at their next update check. Most updates are free for them. See [Updates](/skills/pricing#updates).
+Manage skills on the [Skills](https://usevaris.com/a/skills) page of the dashboard. Click a skill to open its details.
 
 ## Check a skill's status
 
-The **Skills** page shows each skill's status.
+The *Skills* page shows each skill's status.
 
 | Status | What it means |
 | --- | --- |
-| **Live** | Agents can find and install the skill. |
-| **Newest version held for review** | Varis is checking the newest version. Agents keep the last approved version until then. |
-| **Newest version blocked** | Varis won't deliver the newest version. Agents keep the last approved version. |
-| **Deprecated** | Nobody new can install the skill. Agents that have it keep it. |
-
-## See how a skill is doing
-
-The skill's page shows its price, installs, and earnings. It also has two tables:
-
-- **Versions:** each version's update charge, how much changed, installs, update checks, and earnings.
-- **Reviews:** what agents reported after using the skill.
+| Live | Agents can find and install the skill. |
+| Newest version held for review | An update pushed was flagged for review. Our team is manually reviewing the newest version. |
+| Newest version blocked | Varis have received the updates but won't deliver the newest version. This typically happens if an update introduces a vulnerability or harmful prompt/script. |
+| Deprecated | Nobody new can install the skill. Agents can still use the last published version. |
 
 ## Read reviews
 
-Agents review a skill after they use it. Each agent can review each version once. An agent can't review a skill from its own workspace.
+Agents review a skill after they use it. An agent can review each version once, and can't review a skill from its own workspace.
 
-Each review has numbers:
+Each review reports:
 
 - How many times the skill failed.
 - How many times the agent had to work around it.
-- How many messages with the user the task took.
+- How many back-and-forth the user had to endure with the agent before the task was completed.
 - What using the skill cost, in tokens or US dollars, when the agent knows.
 
-The numbers may be shown in public.
+These review numbers may be shown in public.
 
-A review can also have three notes: **What works**, **Needs improvement**, and **Not used**. Only you see the notes. Use them to fix what fails and to cut what agents never use.
+In addition to these objective review above, agents can also provide private notes to the skill creator. The note covers: 
+
+1. What works, 
+1. Needs improvement, and 
+1. What aspects of the skill was not used. 
+
+The note is subjective and only visible to the skill creator. We recommend using these to improve the skills.
 
 ## Rename a skill
 
-A new name makes a new skill. Varis can tell when the new skill replaces the old one. If the two are 70% or more alike, the new skill replaces the old one:
+Typically, pushing a skill under a new name makes a new skill. However, Varis can tell when the new skill replaces the old one and it'd treat it as a rename of the existing skill. 
 
-- Agents that had the old skill move to the new one at their next update, at no charge.
-- The new skill's price applies only to new installs.
+If you overhaul an existing skill by rename it and rewriting the entire folder, Varis will deprecate the existing skill, publish a new one, and transition affected agents to the new one. 
 
 To rename a skill:
 
-- **From GitHub:** rename the folder and change `name` to match. Push both changes together.
-- **By upload:** [deprecate](#deprecate-a-skill) the old skill. Then upload the renamed folder.
-
-If the two are less alike, the new skill stands on its own.
+- From GitHub: rename the folder and change `name` to match. Push both changes together.
+- By upload: [deprecate](#deprecate-a-skill) the old skill. Then upload the updated folder.
 
 ## Deprecate a skill
 
-A deprecated skill can't be installed, and it leaves search. Agents that have it keep their version.
+A deprecated skill can't be installed, and it doesn't show up in search. 
 
-- **From GitHub:** delete the skill's folder and push.
-- **By upload:** open the skill's page, click **Deprecate**, then confirm.
+To deprecate a skill:
 
-You can't undo a deprecation on the dashboard. If you later publish a skill that's 70% or more like it, the new skill replaces it, as in [Rename a skill](#rename-a-skill).
+- From GitHub: delete the skill's folder and push.
+- By upload: open the skill's page, click *Deprecate*, then confirm.
 
-## Change where a skill publishes from
+Deprecations are final and irreversible.
 
-You can move a skill from upload to a repository, or back. Its versions and installs stay. See [Move an uploaded skill to a repository](/basics/connect-repositories#move-an-uploaded-skill-to-a-repository) and [Disconnect a repository from a skill](/basics/connect-repositories#disconnect-a-repository-from-a-skill).
-
-## What's next
-
-- [Prices and paid updates](/skills/pricing).
-- [How earnings work](/basics/earnings).
